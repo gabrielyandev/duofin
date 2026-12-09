@@ -1,176 +1,168 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-zinc-950 text-zinc-100">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="min-h-full">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>DuoFin - Finanças Compartilhadas para Casais Modernos</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>DuoFin — Controle Financeiro para Casais</title>
 
-        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        <!-- PWA Meta Tags -->
         <x-pwa-meta />
-
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-full font-sans antialiased bg-zinc-950 text-zinc-200 selection:bg-emerald-500 selection:text-zinc-950">
-        <!-- Navigation -->
-        <header class="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur sticky top-0 z-50">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-                <a href="/" class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-zinc-950 font-bold shadow-lg shadow-emerald-500/20">
-                        <x-lucide-wallet class="w-5 h-5 text-zinc-950" />
-                    </div>
+    <body class="min-h-dvh font-sans antialiased fintech-canvas text-slate-900 selection:bg-cobalt-600 selection:text-white">
+        <!-- Floating Liquid Glass Header -->
+        <div class="sticky top-0 z-30 pt-3 px-3 sm:px-6 lg:px-8 pointer-events-none">
+            <header class="max-w-6xl mx-auto liquid-glass-bar rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between pointer-events-auto">
+                <a href="/" class="flex items-center gap-2.5">
+                    <x-brand-mark size="sm" />
                     <div>
-                        <span class="text-xl font-bold tracking-tight text-white">DuoFin</span>
-                        <span class="block text-[10px] font-semibold tracking-wider uppercase text-emerald-400">Finanças do Casal</span>
+                        <span class="text-lg font-extrabold tracking-tight text-slate-900 block leading-none">DuoFin</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-cobalt-600 block mt-0.5">Finanças a dois</span>
                     </div>
                 </a>
 
-                <div class="flex items-center gap-4">
-                    <a href="{{ route('login') }}" class="text-sm font-semibold text-zinc-300 hover:text-white transition">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.04] transition">
                         Entrar
                     </a>
-                    <a 
-                        href="{{ route('register') }}" 
-                        class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-bold shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5"
-                    >
-                        <span>Começar Grátis</span>
+                    <a href="{{ route('register') }}" class="btn-primary px-4 sm:px-5 py-2.5">
+                        <span>Começar grátis</span>
                         <x-lucide-arrow-right class="w-4 h-4" />
                     </a>
                 </div>
-            </div>
-        </header>
+            </header>
+        </div>
 
-        <!-- Hero Section -->
-        <section class="relative pt-20 pb-24 overflow-hidden">
-            <!-- Ambient Glow -->
-            <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-emerald-500/10 blur-[130px] rounded-full pointer-events-none"></div>
-            <div class="absolute top-1/3 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[300px] bg-indigo-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+        <!-- Hero Section (Mobills clarity + authentic product preview) -->
+        <section class="pt-10 pb-16 sm:pt-16 sm:pb-24">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <!-- Left Copy -->
+                    <div class="lg:col-span-6">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cobalt-50 border border-cobalt-200/70 text-cobalt-700 text-xs font-bold mb-5">
+                            <span class="w-2 h-2 rounded-full bg-cobalt-600"></span>
+                            <span>Controle financeiro compartilhado para 2 pessoas</span>
+                        </span>
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                <!-- Badge -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 shadow-sm mb-6">
-                    <x-lucide-sparkles class="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Feito exclusivamente para a vida financeira a dois</span>
-                </div>
+                        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+                            Organize as finanças do casal em um só lugar.
+                        </h1>
 
-                <!-- Main Heading -->
-                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.1]">
-                    Finanças do casal sem atritos, planilhas ou segredos.
-                </h1>
+                        <p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                            Acompanhe contas bancárias, categorias em gráfico de rosca, parcelamentos com precisão de centavos e a previsão dos próximos 6 meses sem precisar de planilhas.
+                        </p>
 
-                <!-- Subtitle -->
-                <p class="mt-6 text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-                    Gerencie despesas conjuntas, divida compras parceladas com precisão exata de centavos e acompanhe a previsão dos próximos 6 meses com clareza.
-                </p>
-
-                <!-- Actions -->
-                <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a 
-                        href="{{ route('register') }}" 
-                        class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-xl shadow-emerald-500/20 transition flex items-center justify-center gap-2"
-                    >
-                        <span>Criar Workspace do Casal</span>
-                        <x-lucide-arrow-right class="w-4 h-4" />
-                    </a>
-                    <a 
-                        href="{{ route('login') }}" 
-                        class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2"
-                    >
-                        <x-lucide-log-in class="w-4 h-4 text-zinc-400" />
-                        <span>Acessar Minha Conta</span>
-                    </a>
-                </div>
-
-                <!-- Live Interface Preview Mockup -->
-                <div class="mt-16 max-w-5xl mx-auto rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 sm:p-6 shadow-2xl shadow-zinc-950/80 text-left">
-                    <!-- Window Controls -->
-                    <div class="flex items-center justify-between pb-4 border-b border-zinc-800/80 mb-6">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-zinc-700"></span>
-                            <span class="w-3 h-3 rounded-full bg-zinc-700"></span>
-                            <span class="w-3 h-3 rounded-full bg-zinc-700"></span>
-                            <span class="ml-2 text-xs font-mono text-zinc-500">duofin.app/dashboard</span>
+                        <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <a href="{{ route('register') }}" class="btn-primary px-6 py-3.5 text-sm">
+                                <span>Criar workspace gratuito</span>
+                                <x-lucide-arrow-right class="w-4 h-4" />
+                            </a>
+                            <a href="{{ route('login') }}" class="btn-secondary px-6 py-3.5 text-sm">
+                                <span>Já tenho conta</span>
+                            </a>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="text-xs text-zinc-400 font-medium">Sincronizado em tempo real</span>
+
+                        <div class="mt-8 pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-md">
+                            <div>
+                                <div class="text-sm font-extrabold text-slate-900">Máx. 2</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Membros privados</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-extrabold text-slate-900">6 meses</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Radar de parcelas</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-extrabold text-slate-900">100% Web</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Instalável (PWA)</div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Mockup Metric Cards -->
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-                            <div class="text-[11px] text-zinc-500 uppercase tracking-wider font-semibold">Saldo em Contas</div>
-                            <div class="text-xl font-bold text-white mt-1">R$ 7.700,00</div>
-                            <div class="text-[10px] text-emerald-400 mt-1 flex items-center gap-1">
-                                <x-lucide-check class="w-3 h-3" />
-                                <span>2 contas bancárias</span>
+                    <!-- Right Product Showcase Card (Clean Mobills-style widget + Liquid Glass dock preview) -->
+                    <div class="lg:col-span-6">
+                        <div class="fin-card p-5 sm:p-6 space-y-5 relative">
+                            <!-- Top Balance & Avatars -->
+                            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-500">Saldo consolidado</span>
+                                    <div class="text-3xl font-extrabold text-slate-900 tracking-tight num mt-0.5">R$ 7.700,00</div>
+                                </div>
+                                <div class="flex items-center -space-x-2">
+                                    <span class="w-9 h-9 rounded-full bg-cobalt-600 text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-white">GD</span>
+                                    <span class="w-9 h-9 rounded-full bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-white">MS</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-                            <div class="text-[11px] text-zinc-500 uppercase tracking-wider font-semibold">Receitas do Mês</div>
-                            <div class="text-xl font-bold text-emerald-400 mt-1">R$ 14.300,00</div>
-                            <div class="text-[10px] text-zinc-400 mt-1">Salários combinados</div>
-                        </div>
+                            <!-- Receitas / Despesas Mini Row -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-2xl bg-mint-50/70 border border-mint-100 flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-mint-600 text-white flex items-center justify-center shrink-0">
+                                        <x-lucide-arrow-up class="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] font-bold text-slate-500 block">Receitas</span>
+                                        <span class="text-sm sm:text-base font-extrabold text-mint-700 num">R$ 14.300,00</span>
+                                    </div>
+                                </div>
 
-                        <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-                            <div class="text-[11px] text-zinc-500 uppercase tracking-wider font-semibold">Despesas do Mês</div>
-                            <div class="text-xl font-bold text-rose-400 mt-1">R$ 4.885,30</div>
-                            <div class="text-[10px] text-zinc-400 mt-1">Pagas + Pendentes</div>
-                        </div>
+                                <div class="p-3.5 rounded-2xl bg-coral-50/70 border border-coral-100 flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-coral-600 text-white flex items-center justify-center shrink-0">
+                                        <x-lucide-arrow-down class="w-4 h-4" />
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] font-bold text-slate-500 block">Despesas</span>
+                                        <span class="text-sm sm:text-base font-extrabold text-coral-700 num">R$ 4.885,30</span>
+                                    </div>
+                                </div>
+                            </div>
 
-                        <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-                            <div class="text-[11px] text-zinc-500 uppercase tracking-wider font-semibold">Balanço Líquido</div>
-                            <div class="text-xl font-bold text-indigo-400 mt-1">+ R$ 9.414,70</div>
-                            <div class="text-[10px] text-zinc-400 mt-1">Superávit projetado</div>
-                        </div>
-                    </div>
+                            <!-- Donut + Couple Split Preview -->
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-slate-50/90 border border-slate-100">
+                                <div class="sm:col-span-5 flex justify-center">
+                                    <div class="relative w-28 h-28">
+                                        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
+                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#E2E8F0" stroke-width="12" />
+                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#2563EB" stroke-width="12" stroke-linecap="round" stroke-dasharray="140 289" stroke-dashoffset="0" />
+                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#059669" stroke-width="12" stroke-linecap="round" stroke-dasharray="75 289" stroke-dashoffset="-145" />
+                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#F59E0B" stroke-width="12" stroke-linecap="round" stroke-dasharray="60 289" stroke-dashoffset="-225" />
+                                        </svg>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                            <span class="text-[9px] font-bold uppercase text-slate-400">Categorias</span>
+                                            <span class="text-xs font-extrabold text-slate-900">5 ativas</span>
+                                        </div>
+                                    </div>
+                                </div>
 
-                    <!-- 6-Month Timeline Preview -->
-                    <div class="mt-6 p-4 rounded-xl bg-zinc-950/80 border border-zinc-800">
-                        <div class="flex items-center justify-between mb-3 text-xs">
-                            <div class="flex items-center gap-2">
-                                <x-lucide-trending-up class="w-4 h-4 text-emerald-400" />
-                                <span class="font-bold text-white">Previsão dos Próximos 6 Meses</span>
+                                <div class="sm:col-span-7 space-y-2 text-xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="flex items-center gap-2 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-cobalt-600"></span>Moradia</span>
+                                        <span class="font-extrabold text-slate-900 num">R$ 2.400,00</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="flex items-center gap-2 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-mint-600"></span>Mercado</span>
+                                        <span class="font-extrabold text-slate-900 num">R$ 850,40</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="flex items-center gap-2 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-amberfin-500"></span>Parcelas</span>
+                                        <span class="font-extrabold text-slate-900 num">R$ 950,00</span>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="text-zinc-500">Parcelas contratadas no radar</span>
-                        </div>
-                        <div class="grid grid-cols-6 gap-2 text-center">
-                            <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-700/60">
-                                <div class="text-[10px] font-bold text-zinc-400">SET</div>
-                                <div class="text-xs font-bold text-white mt-1">R$ 4.885</div>
-                                <div class="text-[9px] text-amber-400">R$ 950 parc.</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                                <div class="text-[10px] font-bold text-zinc-400">OUT</div>
-                                <div class="text-xs font-bold text-white mt-1">R$ 950</div>
-                                <div class="text-[9px] text-amber-400">R$ 950 parc.</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                                <div class="text-[10px] font-bold text-zinc-400">NOV</div>
-                                <div class="text-xs font-bold text-white mt-1">R$ 950</div>
-                                <div class="text-[9px] text-amber-400">R$ 950 parc.</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                                <div class="text-[10px] font-bold text-zinc-400">DEZ</div>
-                                <div class="text-xs font-bold text-white mt-1">R$ 950</div>
-                                <div class="text-[9px] text-amber-400">R$ 950 parc.</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                                <div class="text-[10px] font-bold text-zinc-400">JAN</div>
-                                <div class="text-xs font-bold text-white mt-1">R$ 950</div>
-                                <div class="text-[9px] text-amber-400">R$ 950 parc.</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-zinc-900 border border-zinc-800">
-                                <div class="text-[10px] font-bold text-zinc-400">FEV</div>
-                                <div class="text-xs font-bold text-white mt-1">R$ 350</div>
-                                <div class="text-[9px] text-amber-400">R$ 350 parc.</div>
+
+                            <!-- Mini Floating Liquid Glass Dock Preview -->
+                            <div class="flex items-center justify-center gap-2 pt-1">
+                                <div class="liquid-glass rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] font-bold text-slate-600">
+                                    <span class="liquid-glass-pill-active text-cobalt-600 px-3 py-1 rounded-full">Início</span>
+                                    <span class="px-2 py-1">Extrato</span>
+                                    <span class="px-2 py-1">Contas</span>
+                                    <span class="px-2 py-1">Casal</span>
+                                </div>
+                                <div class="liquid-glass-fab w-9 h-9 rounded-full text-white flex items-center justify-center">
+                                    <x-lucide-plus class="w-4 h-4" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -179,61 +171,61 @@
         </section>
 
         <!-- Feature Pillars -->
-        <section class="py-20 border-t border-zinc-900 bg-zinc-900/30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-16">
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Projetado para a realidade a dois</h2>
-                    <p class="text-sm text-zinc-400 mt-3">Construído do zero para evitar cobranças chatas e surpresas no fim do mês.</p>
+        <section class="py-16 sm:py-20 bg-white border-y border-slate-200/70">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-2xl mb-12">
+                    <span class="fin-label text-cobalt-600">Recursos essenciais</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1.5">
+                        Tudo o que um casal precisa para manter as contas claras.
+                    </h2>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <!-- Feature 1 -->
-                    <div class="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-3xl bg-slate-50/80 border border-slate-100">
+                        <div class="w-11 h-11 rounded-2xl bg-amberfin-100 text-amberfin-700 flex items-center justify-center mb-4">
                             <x-lucide-calendar-days class="w-5 h-5" />
                         </div>
-                        <h3 class="text-base font-bold text-white">Parcelamento Inteligente</h3>
-                        <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-                            Ao comprar um item parcelado em 12x, o DuoFin calcula a divisão exata de centavos e distribui as parcelas pelos meses futuros automaticamente.
+                        <h3 class="text-base font-extrabold text-slate-900">Parcelas com centavos exatos</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Cadastre compras parceladas uma única vez. O DuoFin distribui os vencimentos nos próximos meses e ajusta o resto de centavos na primeira parcela.
                         </p>
                     </div>
 
-                    <!-- Feature 2 -->
-                    <div class="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
-                            <x-lucide-users class="w-5 h-5" />
+                    <div class="p-6 rounded-3xl bg-slate-50/80 border border-slate-100">
+                        <div class="w-11 h-11 rounded-2xl bg-cobalt-100 text-cobalt-700 flex items-center justify-center mb-4">
+                            <x-lucide-users-round class="w-5 h-5" />
                         </div>
-                        <h3 class="text-base font-bold text-white">Limite Estrito de 2 Membros</h3>
-                        <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-                            Cada workspace é um espaço privado e blindado exclusivamente para você e seu parceiro(a). Nenhum terceiro pode se infiltrar.
+                        <h3 class="text-base font-extrabold text-slate-900">Espaço privado para dois</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Cada workspace aceita estritamente 2 membros. Conecte seu parceiro com um código de convite e acompanhe o equilíbrio de gastos sem ruído.
                         </p>
                     </div>
 
-                    <!-- Feature 3 -->
-                    <div class="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4">
-                            <x-lucide-scale class="w-5 h-5" />
+                    <div class="p-6 rounded-3xl bg-slate-50/80 border border-slate-100">
+                        <div class="w-11 h-11 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center mb-4">
+                            <x-lucide-pie-chart class="w-5 h-5" />
                         </div>
-                        <h3 class="text-base font-bold text-white">Visão Equilibrada</h3>
-                        <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-                            Saiba em tempo real a proporção de despesas assumidas por cada um sem constrangimentos, com métricas transparentes.
+                        <h3 class="text-base font-extrabold text-slate-900">Visão clara em segundos</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Gráfico de rosca por categoria, vencimentos dos próximos 7 dias com baixa em 1 clique e modo privacidade para ocultar valores em público.
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- CTA Section -->
-        <section class="py-20 border-t border-zinc-900">
-            <div class="max-w-4xl mx-auto px-4 text-center">
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Pronto para colocar as contas em harmonia?</h2>
-                <p class="text-sm text-zinc-400 mt-3 max-w-lg mx-auto">Cadastre-se em segundos, gere seu código de convite e conecte-se com seu parceiro(a) hoje mesmo.</p>
-                <div class="mt-8">
-                    <a 
-                        href="{{ route('register') }}" 
-                        class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-xl shadow-emerald-500/25 transition"
-                    >
-                        <span>Criar Conta Gratuita</span>
+        <!-- Closing CTA -->
+        <section class="py-16 sm:py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-cobalt-600 to-cobalt-800 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-card-hover">
+                    <div class="max-w-xl">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Pronto para organizar as contas a dois?</h2>
+                        <p class="text-sm sm:text-base text-cobalt-100 mt-2 leading-relaxed">
+                            Crie sua conta gratuitamente, gere seu código de convite e compartilhe o painel com seu parceiro(a) hoje mesmo.
+                        </p>
+                    </div>
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-cobalt-700 font-extrabold text-sm shadow-sm transition shrink-0">
+                        <span>Criar conta gratuita</span>
                         <x-lucide-arrow-right class="w-4 h-4" />
                     </a>
                 </div>
@@ -241,26 +233,22 @@
         </section>
 
         <!-- Footer -->
-        <footer class="border-t border-zinc-900 py-8 bg-zinc-950 text-xs text-zinc-500 text-center">
-            <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-md bg-emerald-500 flex items-center justify-center text-zinc-950 font-bold">
-                        <x-lucide-wallet class="w-3.5 h-3.5" />
-                    </div>
-                    <span class="font-bold text-zinc-300">DuoFin</span>
-                    <span>&bull; Gestão Financeira para Casais</span>
+        <footer class="border-t border-slate-200/80 py-8 text-xs text-slate-500">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <x-brand-mark size="sm" />
+                    <span class="font-extrabold text-slate-900">DuoFin</span>
+                    <span>&bull; Finanças para Casais</span>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex items-center flex-wrap justify-center gap-4">
                     <span>&copy; {{ date('Y') }} DuoFin</span>
-                    <span>&bull;</span>
-                    <a href="{{ route('privacy') }}" class="text-zinc-400 hover:text-emerald-400 transition">Privacidade</a>
-                    <span>&bull;</span>
-                    <span>Desenvolvido por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-300 hover:text-emerald-400 transition underline underline-offset-2">gabrielyandev</a></span>
+                    <a href="{{ route('privacy') }}" class="hover:text-slate-900 transition">Privacidade</a>
+                    <a href="{{ route('delete-account') }}" class="hover:text-slate-900 transition">Exclusão de conta</a>
+                    <span>Desenvolvido por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-800 hover:text-cobalt-600 transition underline underline-offset-2">gabrielyandev</a></span>
                 </div>
             </div>
         </footer>
 
-        <!-- PWA Install Prompt & Network Status Banner -->
         <x-pwa-install-banner />
     </body>
 </html>

@@ -1,9 +1,12 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
-import colors from 'tailwindcss/colors';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    future: {
+        hoverOnlyWhenSupported: true,
+    },
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -13,30 +16,62 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Plus Jakarta Sans', 'Inter', ...defaultTheme.fontFamily.sans],
+                sans: ['Manrope', ...defaultTheme.fontFamily.sans],
+                mono: ['JetBrains Mono', ...defaultTheme.fontFamily.mono],
             },
             colors: {
-                neutral: colors.zinc,
-                brand: {
-                    50: '#f8fafc',
-                    100: '#f1f5f9',
-                    200: '#e2e8f0',
-                    300: '#cbd5e1',
-                    400: '#94a3b8',
-                    500: '#64748b',
-                    600: '#475569',
-                    700: '#334155',
-                    800: '#1e293b',
-                    900: '#0f172a',
-                    950: '#020617',
+                canvas: {
+                    DEFAULT: '#F3F6FA',
+                    subtle: '#EBF0F7',
+                    card: '#FFFFFF',
+                },
+                cobalt: {
+                    50: '#EFF6FF',
+                    100: '#DBEAFE',
+                    200: '#BFDBFE',
+                    300: '#93C5FD',
+                    400: '#60A5FA',
+                    500: '#3B82F6',
+                    600: '#2563EB',
+                    700: '#1D4ED8',
+                    800: '#1E40AF',
+                    900: '#1E3A8A',
+                },
+                mint: {
+                    50: '#ECFDF5',
+                    100: '#D1FAE5',
+                    200: '#A7F3D0',
+                    500: '#10B981',
+                    600: '#059669',
+                    700: '#047857',
+                },
+                coral: {
+                    50: '#FFF1F2',
+                    100: '#FFE4E6',
+                    200: '#FECDD3',
+                    500: '#F43F5E',
+                    600: '#E11D48',
+                    700: '#BE123C',
+                },
+                amberfin: {
+                    50: '#FFFBEB',
+                    100: '#FEF3C7',
+                    200: '#FDE68A',
+                    500: '#F59E0B',
+                    600: '#D97706',
+                    700: '#B45309',
+                },
+                partner: {
+                    a: '#2563EB',
+                    b: '#0D9488',
                 },
             },
             boxShadow: {
-                'fintech': '0 10px 30px -10px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02)',
-                'fintech-hover': '0 20px 40px -15px rgba(0, 0, 0, 0.08), 0 8px 12px -4px rgba(0, 0, 0, 0.03)',
-                'glow-emerald': '0 0 20px -3px rgba(16, 185, 129, 0.15)',
-                'glow-rose': '0 0 20px -3px rgba(244, 63, 94, 0.15)',
-            }
+                'card': '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.07)',
+                'card-hover': '0 4px 12px rgba(15, 23, 42, 0.05), 0 16px 32px -12px rgba(15, 23, 42, 0.11)',
+                'popover': '0 12px 32px -6px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06)',
+                'modal': '0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 4px 16px -4px rgba(15, 23, 42, 0.10)',
+            },
         },
     },
 

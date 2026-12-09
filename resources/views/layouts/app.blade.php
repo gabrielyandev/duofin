@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-zinc-50 overflow-x-hidden max-w-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="min-h-full">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'DuoFin') }} - Finanças Compartilhadas</title>
+        <title>{{ config('app.name', 'DuoFin') }} — Finanças Compartilhadas</title>
 
-        <!-- Fonts -->
+        <!-- Typography: Manrope (Modern Fintech) + JetBrains Mono (Codes & Badges) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
         <!-- PWA Meta Tags -->
         <x-pwa-meta />
@@ -18,412 +18,433 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="h-full font-sans antialiased text-zinc-800 bg-zinc-50 overflow-x-hidden max-w-full" x-data="{ mobileSidebarOpen: false, inviteModalOpen: false, createTxModalOpen: false }">
-        <div class="min-h-full flex flex-col lg:flex-row w-full max-w-full overflow-x-hidden">
-            <!-- Mobile Sidebar Backdrop -->
-            <div 
-                x-show="mobileSidebarOpen" 
-                x-transition:enter="transition-opacity ease-linear duration-300"
-                x-transition:enter-start="opacity-0"
-                x-transition:enter-end="opacity-100"
-                x-transition:leave="transition-opacity ease-linear duration-300"
-                x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0"
-                class="fixed inset-0 z-40 bg-zinc-900/60 backdrop-blur-sm lg:hidden"
-                @click="mobileSidebarOpen = false"
-                style="display: none;"
-            ></div>
+    <body
+        class="min-h-dvh font-sans antialiased text-slate-900 fintech-canvas selection:bg-cobalt-600 selection:text-white"
+        x-data="{
+            inviteModalOpen: false,
+            createTxModalOpen: false,
+            userMenuOpen: false,
+            privacyMode: localStorage.getItem('duofin_privacy') === 'true',
+            togglePrivacy() {
+                this.privacyMode = !this.privacyMode;
+                localStorage.setItem('duofin_privacy', this.privacyMode ? 'true' : 'false');
+                if (window.haptic) window.haptic('light');
+            }
+        }"
+        @keydown.escape.window="inviteModalOpen = false; createTxModalOpen = false; userMenuOpen = false"
+    >
+        @php
+            $currentWorkspace = Auth::user()->currentWorkspace;
+            $workspaceMembers = $currentWorkspace ? $currentWorkspace->users()->get() : collect();
+            $isOwner = Auth::user()->isOwnerOfCurrentWorkspace();
+        @endphp
 
-            <!-- Sidebar Navigation -->
-            <aside 
-                :class="mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-                class="fixed inset-y-0 left-0 z-50 w-72 bg-zinc-900 text-zinc-200 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:h-screen lg:shrink-0"
-            >
-                <!-- Brand Header -->
-                <div class="h-18 px-6 flex items-center justify-between border-b border-zinc-800">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center text-zinc-950 font-bold shadow-md shadow-emerald-500/20">
-                            <x-lucide-wallet class="w-5 h-5 text-zinc-950" />
-                        </div>
-                        <div>
-                            <span class="text-lg font-bold tracking-tight text-white">DuoFin</span>
-                            <span class="block text-[11px] font-medium tracking-wide uppercase text-zinc-400">Finanças do Casal</span>
-                        </div>
+        <!-- Floating Top Liquid Glass Header (Layer z-30) -->
+        <div class="sticky top-0 z-30 pt-3 px-3 sm:px-6 lg:px-8 pointer-events-none">
+            <header class="max-w-6xl mx-auto liquid-glass-bar rounded-2xl px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3 pointer-events-auto">
+                <!-- Left: Brand + Active Workspace Trigger -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0 group">
+                        <x-brand-mark size="sm" />
+                        <span class="text-[17px] font-extrabold tracking-tight text-slate-900">DuoFin</span>
                     </a>
-                    <button @click="mobileSidebarOpen = false" class="lg:hidden p-1 text-zinc-400 hover:text-white">
-                        <x-lucide-x class="w-5 h-5" />
+
+                    <span class="hidden sm:block h-5 w-px bg-slate-900/10 shrink-0"></span>
+
+                    <button
+                        type="button"
+                        @click="inviteModalOpen = true"
+                        class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/[0.04] hover:bg-slate-900/[0.08] text-slate-700 transition min-w-0 max-w-[230px]"
+                        title="Gerenciar workspace e parceiro"
+                    >
+                        <span class="w-2 h-2 rounded-full shrink-0 {{ $workspaceMembers->count() === 2 ? 'bg-mint-500' : 'bg-amberfin-500' }}"></span>
+                        <span class="text-xs font-bold truncate">{{ $currentWorkspace->name ?? 'Meu Workspace' }}</span>
+                        <x-lucide-chevron-down class="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     </button>
                 </div>
 
-                <!-- Active Workspace Widget -->
-                @php
-                    $currentWorkspace = Auth::user()->currentWorkspace;
-                    $workspaceMembers = $currentWorkspace ? $currentWorkspace->users()->get() : collect();
-                    $isOwner = Auth::user()->isOwnerOfCurrentWorkspace();
-                @endphp
-                <div class="p-4 mx-3 my-3 rounded-xl bg-zinc-800/80 border border-zinc-700/60">
-                    <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
-                        <span class="font-medium uppercase tracking-wider text-[10px]">Workspace Ativo</span>
-                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium {{ $isOwner ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300' }}">
-                            {{ $isOwner ? 'Proprietário' : 'Parceiro' }}
+                <!-- Right: Couple Avatars, Privacy Eye, Invite, Profile Menu -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Couple Avatars -->
+                    <button
+                        type="button"
+                        @click="inviteModalOpen = true"
+                        class="hidden md:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/70 hover:bg-white border border-slate-900/[0.06] transition"
+                        title="Membros conectados"
+                    >
+                        <div class="flex items-center -space-x-2">
+                            @forelse ($workspaceMembers as $member)
+                                <span class="w-7 h-7 rounded-full ring-2 ring-white text-[10px] font-extrabold text-white flex items-center justify-center {{ $loop->first ? 'bg-cobalt-600 z-20' : 'bg-teal-600 z-10' }}">
+                                    {{ $member->initials }}
+                                </span>
+                            @empty
+                                <span class="w-7 h-7 rounded-full ring-2 ring-white bg-cobalt-600 text-white text-[10px] font-extrabold flex items-center justify-center">
+                                    {{ Auth::user()->initials }}
+                                </span>
+                            @endforelse
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700">
+                            {{ $workspaceMembers->count() === 2 ? '2/2 conectados' : 'Convidar par' }}
                         </span>
-                    </div>
-                    <div class="font-semibold text-sm text-white truncate">
-                        {{ $currentWorkspace->name ?? 'Sem Workspace' }}
-                    </div>
-                    <div class="mt-2.5 pt-2 border-t border-zinc-700/50 flex items-center justify-between">
-                        <span class="text-xs text-zinc-400 font-mono">
-                            Código: <strong class="text-zinc-200 tracking-wider">{{ $currentWorkspace->invite_code ?? '---' }}</strong>
-                        </span>
-                        <button 
-                            @click="inviteModalOpen = true"
-                            class="text-xs text-emerald-400 hover:text-emerald-300 font-medium inline-flex items-center gap-1 transition"
-                            title="Gerenciar Parceiro"
+                    </button>
+
+                    <!-- Mobills-Style Privacy Eye Toggle -->
+                    <button
+                        type="button"
+                        @click="togglePrivacy()"
+                        class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05] active:scale-95 transition"
+                        :title="privacyMode ? 'Mostrar valores' : 'Ocultar valores'"
+                        aria-label="Alternar visibilidade dos valores"
+                    >
+                        <x-lucide-eye x-show="!privacyMode" class="w-[18px] h-[18px]" />
+                        <x-lucide-eye-off x-show="privacyMode" class="w-[18px] h-[18px] text-cobalt-600" style="display: none;" />
+                    </button>
+
+                    <!-- Quick Invite Icon (Mobile/Tablet) -->
+                    <button
+                        type="button"
+                        @click="inviteModalOpen = true"
+                        class="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05] active:scale-95 transition"
+                        title="Conectar parceiro"
+                        aria-label="Conectar parceiro"
+                    >
+                        <x-lucide-users class="w-[18px] h-[18px]" />
+                    </button>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="relative">
+                        <button
+                            type="button"
+                            @click="userMenuOpen = !userMenuOpen"
+                            class="flex items-center gap-2 pl-1 pr-1.5 sm:pr-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-slate-900/[0.07] active:scale-95 transition"
+                            aria-label="Menu da conta"
                         >
-                            <x-lucide-users class="w-3.5 h-3.5" />
-                            <span>Parceiro</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Main Nav Links -->
-                <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
-                    <a 
-                        href="{{ route('dashboard') }}" 
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white' }}"
-                    >
-                        <x-lucide-layout-dashboard class="w-5 h-5 shrink-0" />
-                        <span>Dashboard</span>
-                    </a>
-
-                    <a 
-                        href="{{ route('transactions.index') }}" 
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('transactions.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white' }}"
-                    >
-                        <x-lucide-arrow-left-right class="w-5 h-5 shrink-0" />
-                        <span>Despesas & Receitas</span>
-                    </a>
-
-                    <a 
-                        href="{{ route('categories.index') }}" 
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('categories.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white' }}"
-                    >
-                        <x-lucide-tag class="w-5 h-5 shrink-0" />
-                        <span>Categorias</span>
-                    </a>
-
-                    <a 
-                        href="{{ route('accounts.index') }}" 
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('accounts.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white' }}"
-                    >
-                        <x-lucide-credit-card class="w-5 h-5 shrink-0" />
-                        <span>Contas Bancárias</span>
-                    </a>
-
-                    <a 
-                        href="{{ route('workspaces.settings') }}" 
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('workspaces.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-300 hover:bg-zinc-800 hover:text-white' }}"
-                    >
-                        <x-lucide-settings class="w-5 h-5 shrink-0" />
-                        <span>Workspace & Casal</span>
-                    </a>
-                </nav>
-
-                <!-- User Footer -->
-                <div class="p-3 border-t border-zinc-800">
-                    <div class="flex items-center justify-between p-2 rounded-lg bg-zinc-800/40">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-8 h-8 rounded-full bg-zinc-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                            <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center">
                                 {{ Auth::user()->initials }}
+                            </span>
+                            <span class="hidden sm:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">
+                                {{ explode(' ', trim(Auth::user()->name))[0] }}
+                            </span>
+                            <x-lucide-chevron-down class="hidden sm:block w-3.5 h-3.5 text-slate-400" />
+                        </button>
+
+                        <!-- Dropdown Panel -->
+                        <div
+                            x-show="userMenuOpen"
+                            @click.away="userMenuOpen = false"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            class="absolute right-0 mt-2.5 w-60 bg-white rounded-2xl shadow-popover border border-slate-900/[0.08] p-2 z-50 origin-top-right"
+                            style="display: none;"
+                        >
+                            <div class="px-3 py-2.5 border-b border-slate-100">
+                                <div class="text-xs font-bold text-slate-900 truncate">{{ Auth::user()->name }}</div>
+                                <div class="text-[11px] text-slate-500 truncate">{{ Auth::user()->email }}</div>
                             </div>
-                            <div class="min-w-0">
-                                <div class="text-sm font-medium text-white truncate">{{ Auth::user()->name }}</div>
-                                <div class="text-xs text-zinc-400 truncate">{{ Auth::user()->email }}</div>
+
+                            <div class="py-1.5 space-y-0.5">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
+                                    <x-lucide-user-round class="w-4 h-4 text-slate-400" />
+                                    <span>Meu Perfil</span>
+                                </a>
+                                <a href="{{ route('workspaces.settings') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
+                                    <x-lucide-users-round class="w-4 h-4 text-slate-400" />
+                                    <span>Workspace & Casal</span>
+                                </a>
+                                <button type="button" @click="userMenuOpen = false; inviteModalOpen = true" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-cobalt-600 hover:bg-cobalt-50 transition">
+                                    <x-lucide-link-2 class="w-4 h-4" />
+                                    <span>Código de Convite</span>
+                                </button>
                             </div>
-                        </div>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="p-1.5 text-zinc-400 hover:text-rose-400 rounded-md transition" title="Sair do sistema">
-                                <x-lucide-log-out class="w-4 h-4" />
-                            </button>
-                        </form>
-                    </div>
-                    <div class="mt-2.5 px-2 text-center text-[10px] text-zinc-500">
-                        Desenvolvido por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold transition">gabrielyandev</a>
-                    </div>
-                </div>
-            </aside>
 
-            <!-- Main Content Area -->
-            <div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto overflow-x-hidden w-full max-w-full">
-                <!-- Top Navbar -->
-                <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 w-full max-w-full">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-                        <!-- Mobile Menu Button -->
-                        <div class="flex items-center gap-3 lg:hidden">
-                            <button @click="mobileSidebarOpen = true" class="p-2 text-zinc-600 hover:text-zinc-900 rounded-lg hover:bg-zinc-100">
-                                <x-lucide-menu class="w-6 h-6" />
-                            </button>
-                            <span class="font-bold text-zinc-900 text-base">DuoFin</span>
-                        </div>
-
-                        <!-- Active Couple Members Badge -->
-                        <div class="hidden sm:flex items-center gap-3">
-                            <div class="flex items-center -space-x-2">
-                                @forelse ($workspaceMembers as $member)
-                                    <div 
-                                        class="relative w-9 h-9 rounded-full ring-2 ring-white font-bold text-xs flex items-center justify-center shadow-sm {{ $loop->first ? 'bg-zinc-900 text-white z-20' : 'bg-emerald-600 text-white z-10' }}"
-                                        title="{{ $member->name }} ({{ $member->pivot->role === 'owner' ? 'Proprietário' : 'Parceiro' }})"
-                                    >
-                                        {{ $member->initials }}
-                                    </div>
-                                @empty
-                                    <div class="w-9 h-9 rounded-full bg-zinc-300 text-zinc-600 flex items-center justify-center text-xs font-bold ring-2 ring-white">
-                                        {{ Auth::user()->initials }}
-                                    </div>
-                                @endforelse
-
-                                @if ($workspaceMembers->count() < 2)
-                                    <button 
-                                        @click="inviteModalOpen = true"
-                                        class="w-9 h-9 rounded-full border-2 border-dashed border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-zinc-500 hover:text-emerald-600 flex items-center justify-center text-xs transition ring-2 ring-white z-0"
-                                        title="Conectar Parceiro"
-                                    >
-                                        <x-lucide-user-plus class="w-4 h-4" />
+                            <div class="pt-1.5 border-t border-slate-100">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-coral-600 hover:bg-coral-50 transition">
+                                        <x-lucide-log-out class="w-4 h-4" />
+                                        <span>Sair da conta</span>
                                     </button>
-                                @endif
+                                </form>
                             </div>
-
-                            <div class="text-xs">
-                                <span class="font-medium text-zinc-900 block">
-                                    {{ $workspaceMembers->count() === 2 ? 'Casal Conectado' : 'Aguardando Parceiro' }}
-                                </span>
-                                <span class="text-zinc-500 text-[11px]">
-                                    {{ $workspaceMembers->count() === 2 ? $workspaceMembers->pluck('name')->implode(' & ') : 'Vincule seu parceiro(a)' }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Action Controls -->
-                        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                            <!-- Quick Partner Invite Button -->
-                            <button 
-                                @click="inviteModalOpen = true"
-                                class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition shrink-0"
-                            >
-                                <x-lucide-share-2 class="w-3.5 h-3.5 text-zinc-500" />
-                                <span class="hidden md:inline">Conectar Parceiro</span>
-                            </button>
-
-                            <!-- Nova Despesa/Receita Button -->
-                            <button 
-                                @click="createTxModalOpen = true"
-                                class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-sm transition shrink-0"
-                            >
-                                <x-lucide-plus class="w-4 h-4" />
-                                <span>Nova Transação</span>
-                            </button>
                         </div>
                     </div>
-                </header>
-
-                <!-- Flash Notifications -->
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-4">
-                    @if (session('success'))
-                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start justify-between shadow-sm">
-                            <div class="flex items-center gap-3">
-                                <div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                                    <x-lucide-check class="w-4 h-4" />
-                                </div>
-                                <p class="text-sm font-medium">{{ session('success') }}</p>
-                            </div>
-                        </div>
-                    @endif
-
-                    @if (isset($errors) && $errors->any())
-                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 shadow-sm">
-                            <div class="flex items-center gap-2 mb-2 font-semibold text-sm">
-                                <x-lucide-alert-circle class="w-4 h-4 text-rose-600 shrink-0" />
-                                <span>Por favor, verifique os erros abaixo:</span>
-                            </div>
-                            <ul class="list-disc list-inside text-xs space-y-1 text-rose-700">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
                 </div>
-
-                <!-- Page Content -->
-                <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full min-w-0 max-w-full overflow-x-hidden">
-                    {{ $slot }}
-                </main>
-
-                <!-- App Footer with Credits -->
-                <footer class="mt-auto py-5 border-t border-zinc-200/80 bg-white/70 text-xs text-zinc-500 w-full max-w-full overflow-x-hidden">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-zinc-800">DuoFin</span>
-                            <span>&bull;</span>
-                            <span class="text-zinc-500">Finanças Compartilhadas para Casais</span>
-                        </div>
-                        <div>
-                            Desenvolvido por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-800 hover:text-emerald-600 transition underline underline-offset-2">gabrielyandev</a>
-                        </div>
-                    </div>
-                </footer>
-            </div>
+            </header>
         </div>
 
-        <!-- Global Invite Partner Modal -->
-        <div 
-            x-show="inviteModalOpen" 
+        <!-- Flash Notifications -->
+        @if (session('success') || (isset($errors) && $errors->any()))
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2 relative z-20">
+                @if (session('success'))
+                    <div
+                        x-data="{ open: true }"
+                        x-show="open"
+                        x-transition
+                        class="px-4 py-3 rounded-2xl bg-mint-50 border border-mint-200 text-mint-700 flex items-center justify-between gap-3 shadow-xs"
+                    >
+                        <div class="flex items-center gap-2.5 text-xs font-bold">
+                            <x-lucide-check-circle-2 class="w-4 h-4 text-mint-600 shrink-0" />
+                            <span>{{ session('success') }}</span>
+                        </div>
+                        <button @click="open = false" class="text-mint-600/70 hover:text-mint-700 p-1 rounded-lg" aria-label="Fechar">
+                            <x-lucide-x class="w-3.5 h-3.5" />
+                        </button>
+                    </div>
+                @endif
+
+                @if (isset($errors) && $errors->any())
+                    <div
+                        x-data="{ open: true }"
+                        x-show="open"
+                        x-transition
+                        class="px-4 py-3 rounded-2xl bg-coral-50 border border-coral-200 text-coral-700 shadow-xs"
+                    >
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 font-bold text-xs mb-1">
+                                    <x-lucide-alert-circle class="w-4 h-4 text-coral-600 shrink-0" />
+                                    <span>Verifique os dados informados:</span>
+                                </div>
+                                <ul class="list-disc list-inside text-xs space-y-0.5 text-coral-700/90">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <button @click="open = false" class="text-coral-600/70 hover:text-coral-700 p-1 rounded-lg" aria-label="Fechar">
+                                <x-lucide-x class="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        <!-- Main Page Content (Generous bottom clearance for Floating Liquid Glass Dock) -->
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-32 sm:pb-36">
+            {{ $slot }}
+        </main>
+
+        <!-- Quiet Footer Credit (Above bottom safe area, clears dock) -->
+        <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 sm:pb-32 text-center text-[11px] text-slate-400">
+            <span>DuoFin &bull; Finanças Compartilhadas &bull;</span>
+            <a href="{{ route('privacy') }}" class="hover:text-slate-700 transition mx-1">Privacidade</a>
+            <span>&bull; por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-600 hover:text-cobalt-600 transition">gabrielyandev</a></span>
+        </footer>
+
+        <!-- Floating iOS 26 Liquid Glass Bottom Dock + Detached Action Orb (Layer z-40) -->
+        <nav
+            class="fixed bottom-4 sm:bottom-5 inset-x-0 z-40 px-3 pointer-events-none"
+            style="padding-bottom: env(safe-area-inset-bottom, 0px);"
+            aria-label="Navegação principal"
+        >
+            <div class="flex items-center justify-center gap-2.5 sm:gap-3 max-w-xl mx-auto">
+                <!-- Liquid Glass Capsule Bar -->
+                <div class="liquid-glass rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 pointer-events-auto">
+                    <a
+                        href="{{ route('dashboard') }}"
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-bold transition duration-150 active:scale-95 {{ request()->routeIs('dashboard') ? 'liquid-glass-pill-active text-cobalt-600' : 'text-slate-600 hover:text-slate-900 hover:bg-white/40' }}"
+                        title="Visão Geral"
+                    >
+                        <x-lucide-layout-grid class="w-[18px] h-[18px] shrink-0" />
+                        <span class="hidden sm:inline">Início</span>
+                    </a>
+
+                    <a
+                        href="{{ route('transactions.index') }}"
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-bold transition duration-150 active:scale-95 {{ request()->routeIs('transactions.*') ? 'liquid-glass-pill-active text-cobalt-600' : 'text-slate-600 hover:text-slate-900 hover:bg-white/40' }}"
+                        title="Extrato e Lançamentos"
+                    >
+                        <x-lucide-arrow-left-right class="w-[18px] h-[18px] shrink-0" />
+                        <span class="hidden sm:inline">Extrato</span>
+                    </a>
+
+                    <a
+                        href="{{ route('accounts.index') }}"
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-bold transition duration-150 active:scale-95 {{ request()->routeIs('accounts.*') ? 'liquid-glass-pill-active text-cobalt-600' : 'text-slate-600 hover:text-slate-900 hover:bg-white/40' }}"
+                        title="Contas Bancárias"
+                    >
+                        <x-lucide-landmark class="w-[18px] h-[18px] shrink-0" />
+                        <span class="hidden sm:inline">Contas</span>
+                    </a>
+
+                    <a
+                        href="{{ route('categories.index') }}"
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-bold transition duration-150 active:scale-95 {{ request()->routeIs('categories.*') ? 'liquid-glass-pill-active text-cobalt-600' : 'text-slate-600 hover:text-slate-900 hover:bg-white/40' }}"
+                        title="Categorias"
+                    >
+                        <x-lucide-tag class="w-[18px] h-[18px] shrink-0" />
+                        <span class="hidden sm:inline">Categorias</span>
+                    </a>
+
+                    <a
+                        href="{{ route('workspaces.settings') }}"
+                        class="flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-bold transition duration-150 active:scale-95 {{ request()->routeIs('workspaces.*') ? 'liquid-glass-pill-active text-cobalt-600' : 'text-slate-600 hover:text-slate-900 hover:bg-white/40' }}"
+                        title="Workspace e Casal"
+                    >
+                        <x-lucide-users-round class="w-[18px] h-[18px] shrink-0" />
+                        <span class="hidden sm:inline">Casal</span>
+                    </a>
+                </div>
+
+                <!-- Detached Liquid Glass Action Orb (+ Novo Lançamento) -->
+                <button
+                    type="button"
+                    @click="createTxModalOpen = true"
+                    class="liquid-glass-fab w-12 h-12 sm:w-14 sm:h-14 rounded-full text-white flex items-center justify-center pointer-events-auto hover:scale-105 active:scale-90 transition duration-150 shrink-0"
+                    title="Novo Lançamento"
+                    aria-label="Novo Lançamento"
+                >
+                    <x-lucide-plus class="w-6 h-6 stroke-[2.4]" />
+                </button>
+            </div>
+        </nav>
+
+        <!-- Global Invite Partner Modal (Layer z-50) -->
+        <div
+            x-show="inviteModalOpen"
             class="fixed inset-0 z-50 overflow-y-auto"
             style="display: none;"
             x-cloak
         >
-            <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-                <div 
-                    x-show="inviteModalOpen" 
-                    x-transition:enter="ease-out duration-300"
+            <div class="flex items-center justify-center min-h-dvh px-4 py-8">
+                <div
+                    x-show="inviteModalOpen"
+                    x-transition:enter="ease-out duration-200"
                     x-transition:enter-start="opacity-0"
                     x-transition:enter-end="opacity-100"
-                    x-transition:leave="ease-in duration-200"
+                    x-transition:leave="ease-in duration-150"
                     x-transition:leave-start="opacity-100"
                     x-transition:leave-end="opacity-0"
-                    class="fixed inset-0 transition-opacity bg-zinc-900/60 backdrop-blur-sm"
+                    class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm"
                     @click="inviteModalOpen = false"
                 ></div>
 
-                <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
-
-                <div 
+                <div
                     x-show="inviteModalOpen"
-                    x-transition:enter="ease-out duration-300"
-                    x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave="ease-in duration-200"
-                    x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    class="inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-2xl border border-zinc-100 sm:my-8"
+                    x-transition:enter="ease-out duration-200"
+                    x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+                    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                    x-transition:leave="ease-in duration-150"
+                    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                    x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+                    class="relative z-10 w-full max-w-lg p-6 sm:p-7 bg-white rounded-3xl shadow-modal border border-slate-900/[0.06]"
                 >
-                    <div class="flex items-center justify-between pb-4 border-b border-zinc-100">
+                    <div class="flex items-start justify-between pb-4 border-b border-slate-100">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <x-lucide-heart-handshake class="w-5 h-5" />
+                            <div class="w-10 h-10 rounded-2xl bg-cobalt-50 text-cobalt-600 flex items-center justify-center">
+                                <x-lucide-users-round class="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 class="text-base font-bold text-zinc-900">Conectar com seu Parceiro(a)</h3>
-                                <p class="text-xs text-zinc-500">Gerencie a colaboração a dois no workspace</p>
+                                <h3 class="text-base font-extrabold text-slate-900">Conexão do Casal</h3>
+                                <p class="text-xs text-slate-500">Compartilhe este workspace com seu parceiro(a)</p>
                             </div>
                         </div>
-                        <button @click="inviteModalOpen = false" class="text-zinc-400 hover:text-zinc-600 transition">
-                            <x-lucide-x class="w-5 h-5" />
+                        <button @click="inviteModalOpen = false" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
+                            <x-lucide-x class="w-4 h-4" />
                         </button>
                     </div>
 
-                    <!-- Member Status -->
-                    <div class="mt-4 p-4 rounded-xl bg-zinc-50 border border-zinc-200/80">
-                        <div class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Membros do Workspace (Máx 2)</div>
-                        <div class="space-y-2">
+                    <!-- Members List -->
+                    <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="fin-label">Membros ativos</span>
+                            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">{{ $workspaceMembers->count() }}/2</span>
+                        </div>
+                        <div class="space-y-2.5">
                             @forelse ($workspaceMembers as $member)
-                                <div class="flex items-center justify-between py-1">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="w-7 h-7 rounded-full bg-zinc-900 text-white text-xs font-bold flex items-center justify-center">
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-8 h-8 rounded-full {{ $loop->first ? 'bg-cobalt-600' : 'bg-teal-600' }} text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                                             {{ $member->initials }}
                                         </div>
-                                        <div>
-                                            <div class="text-sm font-medium text-zinc-800">{{ $member->name }}</div>
-                                            <div class="text-[11px] text-zinc-500">{{ $member->email }}</div>
+                                        <div class="min-w-0">
+                                            <div class="text-sm font-bold text-slate-900 truncate">{{ $member->name }}</div>
+                                            <div class="text-[11px] text-slate-500 truncate">{{ $member->email }}</div>
                                         </div>
                                     </div>
-                                    <span class="text-xs font-medium px-2 py-0.5 rounded {{ $member->pivot->role === 'owner' ? 'bg-zinc-200 text-zinc-800' : 'bg-emerald-100 text-emerald-800' }}">
+                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 {{ $member->pivot->role === 'owner' ? 'bg-slate-200/70 text-slate-700' : 'bg-mint-100 text-mint-700' }}">
                                         {{ $member->pivot->role === 'owner' ? 'Proprietário' : 'Parceiro(a)' }}
                                     </span>
                                 </div>
                             @empty
-                                <div class="text-xs text-zinc-500">Nenhum membro listado.</div>
+                                <div class="text-xs text-slate-500">Nenhum membro listado.</div>
                             @endforelse
                         </div>
                     </div>
 
-                    <!-- Invite Code Section -->
+                    <!-- Invite Code -->
                     <div class="mt-5" x-data="{ copied: false }">
-                        <label class="block text-xs font-semibold text-zinc-700 uppercase tracking-wider mb-2">
-                            Seu Código de Convite
-                        </label>
+                        <label class="fin-label block mb-2">Seu código de convite</label>
                         <div class="flex items-center gap-2">
-                            <div class="flex-1 px-4 py-2.5 rounded-xl bg-zinc-100 border border-zinc-200 font-mono text-base font-bold tracking-widest text-center text-zinc-900 select-all">
+                            <div class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-base font-bold tracking-[0.2em] text-center text-slate-900 select-all">
                                 {{ $currentWorkspace->invite_code ?? '--------' }}
                             </div>
-                            <button 
+                            <button
                                 type="button"
                                 @click="navigator.clipboard.writeText('{{ $currentWorkspace->invite_code ?? '' }}'); copied = true; setTimeout(() => copied = false, 2000)"
-                                class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center gap-1.5 transition shrink-0"
+                                class="btn-dark py-2.5 shrink-0"
                             >
-                                <span x-show="!copied" class="flex items-center gap-1">
+                                <span x-show="!copied" class="flex items-center gap-1.5">
                                     <x-lucide-copy class="w-3.5 h-3.5" />
                                     Copiar
                                 </span>
-                                <span x-show="copied" class="flex items-center gap-1 text-emerald-400" style="display: none;">
+                                <span x-show="copied" class="flex items-center gap-1.5 text-mint-200" style="display: none;">
                                     <x-lucide-check class="w-3.5 h-3.5" />
-                                    Copiado!
+                                    Copiado
                                 </span>
                             </button>
                         </div>
-                        <p class="mt-2 text-xs text-zinc-500">
-                            Envie este código para seu parceiro(a). Ao inseri-lo, vocês compartilharão as contas, projeções e transações.
-                        </p>
 
                         @if ($isOwner)
                             <form method="POST" action="{{ route('workspaces.regenerate-code') }}" class="mt-2">
                                 @csrf
-                                <button type="submit" class="text-xs text-zinc-500 hover:text-zinc-700 underline font-medium">
-                                    Gerar novo código de convite
+                                <button type="submit" class="text-xs text-slate-500 hover:text-slate-800 underline underline-offset-2 font-semibold transition">
+                                    Gerar novo código
                                 </button>
                             </form>
                         @endif
                     </div>
 
-                    <div class="relative my-6">
-                        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-zinc-200"></div></div>
-                        <div class="relative flex justify-center text-xs uppercase"><span class="bg-white px-2 text-zinc-400 font-semibold">Ou</span></div>
+                    <div class="relative my-5">
+                        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-100"></div></div>
+                        <div class="relative flex justify-center text-[11px] uppercase tracking-widest"><span class="bg-white px-3 text-slate-400 font-bold">ou</span></div>
                     </div>
 
-                    <!-- Join Another Workspace Section -->
+                    <!-- Join Partner Workspace -->
                     <form method="POST" action="{{ route('workspaces.join') }}">
                         @csrf
-                        <label for="invite_code" class="block text-xs font-semibold text-zinc-700 uppercase tracking-wider mb-2">
-                            Entrar no Workspace de Alguém
-                        </label>
+                        <label for="invite_code" class="fin-label block mb-2">Entrar no workspace do parceiro</label>
                         <div class="flex items-center gap-2">
-                            <input 
-                                type="text" 
-                                name="invite_code" 
+                            <input
+                                type="text"
+                                name="invite_code"
                                 id="invite_code"
-                                placeholder="Digite o código (ex: DUOFIN01)" 
+                                placeholder="Ex: DUOFIN01"
                                 maxlength="8"
-                                class="flex-1 uppercase font-mono tracking-widest text-sm rounded-xl border-zinc-300 focus:border-emerald-500 focus:ring-emerald-500" 
+                                autocapitalize="characters"
+                                autocorrect="off"
+                                class="fin-input flex-1 uppercase font-mono tracking-[0.18em]"
                                 required
                             />
-                            <button 
-                                type="submit"
-                                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shrink-0 shadow-sm"
-                            >
+                            <button type="submit" class="btn-primary py-2.5 shrink-0">
+                                <span>Entrar</span>
                                 <x-lucide-arrow-right class="w-3.5 h-3.5" />
-                                Entrar
                             </button>
                         </div>
-                        <p class="mt-2 text-xs text-zinc-500">
-                            Atenção: cada workspace aceita estritamente no máximo 2 membros vinculados.
+                        <p class="mt-2 text-[11px] text-slate-400">
+                            Limite estrito de 2 membros por workspace.
                         </p>
                     </form>
                 </div>
             </div>
         </div>
 
-        <!-- Global Create Transaction Modal Component -->
+        <!-- Global Create Transaction Modal (Layer z-50) -->
         @include('transactions.create-modal')
 
         <!-- PWA Install Prompt & Network Status Banner -->

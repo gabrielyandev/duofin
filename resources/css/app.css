@@ -3,8 +3,152 @@
 @tailwind utilities;
 
 @layer base {
-    html, body {
-        max-width: 100%;
-        overflow-x: hidden;
+    :root {
+        --bg-canvas: #F3F6FA;
+        --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.58) 100%);
+        --glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%);
+        --glass-border: rgba(255, 255, 255, 0.82);
+        --glass-outline: rgba(15, 23, 42, 0.07);
+        --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior-y: none;
+        overflow-x: clip;
+        background-color: var(--bg-canvas);
+    }
+
+    body {
+        overflow-x: clip;
+        background-color: var(--bg-canvas);
+        color: #0F172A;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Prevent iOS Safari input zoom without disabling user zoom */
+    @media (pointer: coarse) {
+        input, textarea, select {
+            font-size: 16px;
+        }
+    }
+
+    button, a, [role="button"] {
+        touch-action: manipulation;
+    }
+
+    button, [role="button"] {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* Subtle luminous daylight ambient backdrop so Liquid Glass refracts color & depth */
+    .fintech-canvas {
+        background-color: #F3F6FA;
+        background-image:
+            radial-gradient(640px 420px at 8% -4%, rgba(37, 99, 235, 0.09), transparent 70%),
+            radial-gradient(560px 380px at 94% 2%, rgba(13, 148, 136, 0.08), transparent 70%),
+            radial-gradient(680px 420px at 50% 100%, rgba(59, 130, 246, 0.06), transparent 72%);
+        background-attachment: fixed;
+    }
+
+    /* Clean high-contrast fintech content card (Two-Layer Rule: solid white for data legibility) */
+    .fin-card {
+        @apply bg-white rounded-[20px] border border-slate-900/[0.06] shadow-card;
+    }
+
+    /* Apple iOS 26 Liquid Glass Material — Floating Navigation & Chrome Layer ONLY */
+    .liquid-glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(26px) saturate(210%) brightness(1.04);
+        -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.04);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+            inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
+            inset 0 -1px 2px 0 rgba(15, 23, 42, 0.05),
+            0 0 0 1px var(--glass-outline),
+            0 16px 38px -10px rgba(15, 23, 42, 0.16),
+            0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    .liquid-glass-bar {
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(24px) saturate(190%);
+        -webkit-backdrop-filter: blur(24px) saturate(190%);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow:
+            inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+            0 0 0 1px rgba(15, 23, 42, 0.05),
+            0 10px 28px -10px rgba(15, 23, 42, 0.10);
+    }
+
+    .liquid-glass-fab {
+        background: linear-gradient(155deg, rgba(59, 130, 246, 0.94) 0%, rgba(29, 78, 216, 0.96) 100%);
+        backdrop-filter: blur(20px) saturate(200%);
+        -webkit-backdrop-filter: blur(20px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow:
+            inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+            inset 0 -2px 4px rgba(15, 23, 42, 0.22),
+            0 14px 30px -6px rgba(37, 99, 235, 0.48),
+            0 4px 10px -2px rgba(37, 99, 235, 0.25);
+    }
+
+    .liquid-glass-pill-active {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 1),
+            0 2px 8px -2px rgba(15, 23, 42, 0.12),
+            0 0 0 1px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Typography & Inputs */
+    .fin-label {
+        @apply text-[11px] font-bold uppercase tracking-[0.07em] text-slate-500;
+    }
+
+    .fin-input {
+        @apply w-full rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-cobalt-600 focus:ring-2 focus:ring-cobalt-600/15 transition duration-150;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cobalt-600 text-white text-xs font-bold tracking-wide hover:bg-cobalt-700 active:scale-[0.97] shadow-sm shadow-cobalt-600/20 transition duration-150;
+    }
+
+    .btn-dark {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold tracking-wide hover:bg-slate-800 active:scale-[0.97] transition duration-150;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:border-slate-300 active:scale-[0.97] transition duration-150;
+    }
+
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Reduced transparency & motion accessibility (Apple HIG) */
+@media (prefers-reduced-transparency: reduce) {
+    .liquid-glass,
+    .liquid-glass-bar {
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

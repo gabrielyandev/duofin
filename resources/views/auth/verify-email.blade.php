@@ -1,31 +1,24 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <div class="mb-6">
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Confirme seu e-mail</h1>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Enviamos um link de confirmação para o seu e-mail. Caso não tenha recebido, solicite um novo abaixo.</p>
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+        <div class="mb-4 p-3 rounded-xl bg-mint-50 border border-mint-200 text-xs font-bold text-mint-700">
+            Um novo link de verificação foi enviado para o seu e-mail.
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <div class="mt-5 flex items-center justify-between gap-3">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <button type="submit" class="btn-primary">Reenviar verificação</button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                {{ __('Log Out') }}
-            </button>
+            <button type="submit" class="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-2 transition">Sair</button>
         </form>
     </div>
 </x-guest-layout>

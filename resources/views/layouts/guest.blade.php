@@ -1,51 +1,74 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-zinc-950">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="min-h-full">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'DuoFin') }} - Autenticação</title>
+        <title>{{ config('app.name', 'DuoFin') }} — Acesso</title>
 
-        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        <!-- PWA Meta Tags -->
         <x-pwa-meta />
-
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="h-full font-sans antialiased bg-zinc-950 text-zinc-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-        <!-- Ambient Background Glow -->
-        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[350px] bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+    <body class="min-h-dvh font-sans antialiased fintech-canvas text-slate-900 selection:bg-cobalt-600 selection:text-white">
+        <div class="min-h-dvh grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left Cobalt Brand Panel (Desktop) -->
+            <aside class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-cobalt-600 via-cobalt-700 to-slate-900 text-white p-12 flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <a href="/" class="inline-flex items-center gap-3">
+                        <x-brand-mark size="md" variant="light" />
+                        <div class="leading-none">
+                            <span class="text-2xl font-extrabold tracking-tight text-white block">DuoFin</span>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-cobalt-200 block mt-1">Finanças do Casal</span>
+                        </div>
+                    </a>
+                </div>
 
-        <div class="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10">
-            <a href="/" class="inline-flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-emerald-500 flex items-center justify-center text-zinc-950 font-bold shadow-lg shadow-emerald-500/20">
-                    <x-lucide-wallet class="w-6 h-6 text-zinc-950" />
+                <div class="relative z-10 max-w-sm">
+                    <h2 class="text-3xl font-extrabold leading-tight tracking-tight">
+                        Mais clareza e menos planilhas na rotina financeira a dois.
+                    </h2>
+                    <p class="mt-4 text-sm text-cobalt-100/85 leading-relaxed">
+                        Acompanhe o saldo combinado, divida compras parceladas com precisão de centavos e saiba exatamente o que vence nos próximos dias.
+                    </p>
                 </div>
-                <div class="text-left">
-                    <span class="text-2xl font-extrabold tracking-tight text-white block">DuoFin</span>
-                    <span class="text-[10px] font-semibold tracking-wider uppercase text-emerald-400 block">Finanças do Casal</span>
+
+                <div class="relative z-10 border-t border-white/15 pt-6 flex items-center justify-between text-xs text-cobalt-100/80">
+                    <span class="font-semibold">Workspace privado · Máx. 2 membros</span>
+                    <a href="{{ route('privacy') }}" class="hover:text-white underline underline-offset-4 transition">Privacidade</a>
                 </div>
-            </a>
+            </aside>
+
+            <!-- Right Form Column -->
+            <main class="lg:col-span-7 flex flex-col justify-between px-5 py-8 sm:px-12 lg:px-16">
+                <div class="flex items-center justify-between max-w-md w-full mx-auto">
+                    <a href="/" class="inline-flex items-center gap-2.5 lg:hidden">
+                        <x-brand-mark size="sm" />
+                        <span class="text-lg font-extrabold text-slate-900">DuoFin</span>
+                    </a>
+                    <a href="/" class="text-xs font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1.5 ml-auto transition">
+                        <x-lucide-arrow-left class="w-3.5 h-3.5" />
+                        <span>Voltar ao início</span>
+                    </a>
+                </div>
+
+                <div class="my-auto py-8 w-full max-w-md mx-auto">
+                    <div class="fin-card p-7 sm:p-9">
+                        {{ $slot }}
+                    </div>
+                </div>
+
+                <footer class="max-w-md w-full mx-auto flex items-center justify-between text-[11px] text-slate-400 pt-4">
+                    <span>por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-700 hover:text-cobalt-600 transition underline underline-offset-2">gabrielyandev</a></span>
+                    <a href="{{ route('privacy') }}" class="hover:text-slate-700 transition">Privacidade</a>
+                </footer>
+            </main>
         </div>
 
-        <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
-            <div class="bg-zinc-900/90 backdrop-blur border border-zinc-800 py-8 px-6 shadow-2xl rounded-2xl sm:px-10">
-                {{ $slot }}
-            </div>
-            <div class="mt-6 text-center text-xs text-zinc-500 space-x-2">
-                <span>Desenvolvido por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold transition">gabrielyandev</a></span>
-                <span>&bull;</span>
-                <a href="{{ route('privacy') }}" class="text-zinc-400 hover:text-zinc-300 underline underline-offset-2 transition">Privacidade</a>
-            </div>
-        </div>
-
-        <!-- PWA Install Prompt & Network Status Banner -->
         <x-pwa-install-banner />
     </body>
 </html>
