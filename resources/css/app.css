@@ -4,11 +4,11 @@
 
 @layer base {
     :root {
-        --bg-canvas: #F3F6FA;
-        --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.58) 100%);
-        --glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%);
-        --glass-border: rgba(255, 255, 255, 0.82);
-        --glass-outline: rgba(15, 23, 42, 0.07);
+        --bg-canvas: #F4F5F7;
+        --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.72) 100%);
+        --glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.80) 100%);
+        --glass-border: rgba(255, 255, 255, 0.90);
+        --glass-outline: rgba(15, 23, 42, 0.08);
         --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
     }
 
@@ -34,6 +34,18 @@
         }
     }
 
+    /* Remove ugly native browser number spinners across Chrome/Safari/Firefox */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
     button, a, [role="button"] {
         touch-action: manipulation;
     }
@@ -50,48 +62,76 @@
 }
 
 @layer components {
-    /* Subtle luminous daylight ambient backdrop so Liquid Glass refracts color & depth */
+    /* Clean, neutral Brazilian fintech canvas (Organizze / Minhas Economias / Meu Dinheiro) — zero AI glow blobs */
     .fintech-canvas {
-        background-color: #F3F6FA;
-        background-image:
-            radial-gradient(640px 420px at 8% -4%, rgba(37, 99, 235, 0.09), transparent 70%),
-            radial-gradient(560px 380px at 94% 2%, rgba(13, 148, 136, 0.08), transparent 70%),
-            radial-gradient(680px 420px at 50% 100%, rgba(59, 130, 246, 0.06), transparent 72%);
-        background-attachment: fixed;
+        background-color: #F4F5F7;
     }
 
-    /* Clean high-contrast fintech content card (Two-Layer Rule: solid white for data legibility) */
+    /* Apple WWDC Scroll Edge Effects — dissolve scrolling content softly behind floating Liquid Glass chrome */
+    .scroll-edge-top {
+        background: linear-gradient(
+            180deg,
+            rgba(244, 245, 247, 0.96) 0%,
+            rgba(244, 245, 247, 0.72) 55%,
+            rgba(244, 245, 247, 0) 100%
+        );
+    }
+
+    .scroll-edge-bottom {
+        background: linear-gradient(
+            0deg,
+            rgba(244, 245, 247, 0.96) 0%,
+            rgba(244, 245, 247, 0.80) 48%,
+            rgba(244, 245, 247, 0) 100%
+        );
+    }
+
+    /* Clean high-contrast fintech content card (Apple Two-Layer Rule) */
     .fin-card {
-        @apply bg-white rounded-[20px] border border-slate-900/[0.06] shadow-card;
+        @apply bg-white rounded-[22px] border border-slate-900/[0.06] shadow-card;
     }
 
-    /* Apple iOS 26 Liquid Glass Material — Floating Navigation & Chrome Layer ONLY */
+    /* Frosted card for guest/auth sheets */
+    .liquid-glass-card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.84) 100%);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.88);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 0 0 1px rgba(15, 23, 42, 0.06),
+            0 20px 48px -16px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Apple iOS 26 Liquid Glass Material — Floating Dock */
     .liquid-glass {
         background: var(--glass-bg);
-        backdrop-filter: blur(26px) saturate(210%) brightness(1.04);
-        -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.04);
+        backdrop-filter: blur(32px) saturate(220%) brightness(1.03);
+        -webkit-backdrop-filter: blur(32px) saturate(220%) brightness(1.03);
         border: 1px solid var(--glass-border);
         box-shadow:
-            inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
+            inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.98),
             inset 0 -1px 2px 0 rgba(15, 23, 42, 0.05),
             0 0 0 1px var(--glass-outline),
-            0 16px 38px -10px rgba(15, 23, 42, 0.16),
-            0 4px 12px -2px rgba(15, 23, 42, 0.06);
+            0 18px 42px -10px rgba(15, 23, 42, 0.18),
+            0 4px 12px -2px rgba(15, 23, 42, 0.07);
     }
 
+    /* Floating Top Bar Material — higher frost density so scrolled numbers never bleed harshly */
     .liquid-glass-bar {
         background: var(--glass-bg-strong);
-        backdrop-filter: blur(24px) saturate(190%);
-        -webkit-backdrop-filter: blur(24px) saturate(190%);
-        border: 1px solid rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.92);
         box-shadow:
-            inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
-            0 0 0 1px rgba(15, 23, 42, 0.05),
-            0 10px 28px -10px rgba(15, 23, 42, 0.10);
+            inset 0 1px 0.5px rgba(255, 255, 255, 0.98),
+            0 0 0 1px rgba(15, 23, 42, 0.06),
+            0 10px 28px -10px rgba(15, 23, 42, 0.11);
     }
 
+    /* Detached iOS 26 Action Orb */
     .liquid-glass-fab {
-        background: linear-gradient(155deg, rgba(59, 130, 246, 0.94) 0%, rgba(29, 78, 216, 0.96) 100%);
+        background: linear-gradient(155deg, rgba(59, 130, 246, 0.95) 0%, rgba(29, 78, 216, 0.98) 100%);
         backdrop-filter: blur(20px) saturate(200%);
         -webkit-backdrop-filter: blur(20px) saturate(200%);
         border: 1px solid rgba(255, 255, 255, 0.45);
@@ -103,32 +143,60 @@
     }
 
     .liquid-glass-pill-active {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.94) 100%);
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 1),
-            0 2px 8px -2px rgba(15, 23, 42, 0.12),
-            0 0 0 1px rgba(15, 23, 42, 0.05);
+            0 2px 8px -2px rgba(15, 23, 42, 0.13),
+            0 0 0 1px rgba(15, 23, 42, 0.06);
     }
 
-    /* Typography & Inputs */
+    /* iOS Sheet drag handle & safe area */
+    .ios-sheet {
+        padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .ios-sheet-handle {
+        @apply w-10 h-1 rounded-full bg-slate-300/90 mx-auto mb-4 sm:hidden;
+    }
+
+    /* Typography & Inputs — guaranteed single custom chevron on selects (zero double arrows) */
     .fin-label {
         @apply text-[11px] font-bold uppercase tracking-[0.07em] text-slate-500;
     }
 
     .fin-input {
-        @apply w-full rounded-xl border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-cobalt-600 focus:ring-2 focus:ring-cobalt-600/15 transition duration-150;
+        @apply w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/75 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-cobalt-600 focus:ring-2 focus:ring-cobalt-600/15 transition duration-150;
+    }
+
+    select.fin-input {
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+        background-position: right 0.75rem center !important;
+        background-repeat: no-repeat !important;
+        background-size: 1rem 1rem !important;
+        padding-right: 2.35rem !important;
+    }
+
+    select.fin-input::picker-icon {
+        display: none;
+    }
+
+    select.fin-input::-ms-expand {
+        display: none;
     }
 
     .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cobalt-600 text-white text-xs font-bold tracking-wide hover:bg-cobalt-700 active:scale-[0.97] shadow-sm shadow-cobalt-600/20 transition duration-150;
+        @apply inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl bg-cobalt-600 text-white text-xs font-bold tracking-wide hover:bg-cobalt-700 active:scale-[0.97] shadow-sm shadow-cobalt-600/20 transition duration-150;
     }
 
     .btn-dark {
-        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold tracking-wide hover:bg-slate-800 active:scale-[0.97] transition duration-150;
+        @apply inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold tracking-wide hover:bg-slate-800 active:scale-[0.97] transition duration-150;
     }
 
     .btn-secondary {
-        @apply inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:border-slate-300 active:scale-[0.97] transition duration-150;
+        @apply inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 hover:border-slate-300 active:scale-[0.97] transition duration-150;
     }
 
     .num {
@@ -139,8 +207,9 @@
 /* Reduced transparency & motion accessibility (Apple HIG) */
 @media (prefers-reduced-transparency: reduce) {
     .liquid-glass,
-    .liquid-glass-bar {
-        background: rgba(255, 255, 255, 0.97);
+    .liquid-glass-bar,
+    .liquid-glass-card {
+        background: rgba(255, 255, 255, 0.98);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }

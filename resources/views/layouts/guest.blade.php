@@ -57,14 +57,14 @@
                 </div>
 
                 <div class="my-auto py-8 w-full max-w-md mx-auto">
-                    <div class="fin-card p-7 sm:p-9">
+                    <div class="liquid-glass-card rounded-[24px] p-7 sm:p-9">
                         {{ $slot }}
                     </div>
                 </div>
 
                 <footer class="max-w-md w-full mx-auto flex items-center justify-between text-[11px] text-slate-400 pt-4">
-                    <span>por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-700 hover:text-cobalt-600 transition underline underline-offset-2">gabrielyandev</a></span>
-                    <a href="{{ route('privacy') }}" class="hover:text-slate-700 transition">Privacidade</a>
+                    <span>por <a href="https://gabrielyandev.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-600 hover:text-cobalt-600 transition">gabrielyandev</a></span>
+                    <a href="{{ route('privacy') }}" class="font-semibold text-slate-500 hover:text-slate-900 transition">Privacidade</a>
                 </footer>
             </main>
         </div>

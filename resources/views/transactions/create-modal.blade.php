@@ -1,5 +1,5 @@
 @php
-    $modalCategories = \App\Models\Category::orderBy('name')->get();
+    $modalCategories = \App\Models\Category::orderBy('name')->get(['id', 'name', 'type']);
     $modalAccounts = \App\Models\Account::orderBy('name')->get();
 @endphp
 
@@ -18,6 +18,20 @@
         description: '',
         categoryId: '',
         accountId: '',
+        allCategories: @js($modalCategories),
+
+        get filteredCategories() {
+            const matches = this.allCategories.filter(c => c.type === this.type);
+            return matches.length > 0 ? matches : this.allCategories;
+        },
+
+        setType(newType) {
+            this.type = newType;
+            if (newType === 'income') this.isInstallment = false;
+            if (this.categoryId && !this.filteredCategories.some(c => String(c.id) === String(this.categoryId))) {
+                this.categoryId = '';
+            }
+        },
 
         get estimatedInstallment() {
             let clean = String(this.rawAmount).replace(/[^\d,\.]/g, '').replace(',', '.');
@@ -37,7 +51,7 @@
         }
     }"
 >
-    <div class="flex items-center justify-center min-h-dvh px-4 py-8">
+    <div class="flex items-end sm:items-center justify-center min-h-dvh p-0 sm:px-4 sm:py-8">
         <div
             x-show="createTxModalOpen"
             x-transition:enter="ease-out duration-200"
@@ -52,14 +66,16 @@
 
         <div
             x-show="createTxModalOpen"
-            x-transition:enter="ease-out duration-200"
-            x-transition:enter-start="opacity-0 translate-y-4 scale-95"
-            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+            x-transition:enter="ease-out duration-250"
+            x-transition:enter-start="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
             x-transition:leave="ease-in duration-150"
-            x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-            x-transition:leave-end="opacity-0 translate-y-4 scale-95"
-            class="relative z-10 w-full max-w-xl p-6 sm:p-7 bg-white rounded-3xl shadow-modal border border-slate-900/[0.06]"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+            class="relative z-10 w-full max-w-xl px-5 pt-4 sm:p-7 bg-white rounded-t-[28px] sm:rounded-3xl shadow-modal border border-slate-900/[0.06] ios-sheet max-h-[92dvh] overflow-y-auto"
         >
+            <div class="ios-sheet-handle" aria-hidden="true"></div>
+
             <!-- Header -->
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
@@ -75,8 +91,8 @@
                         <p class="text-xs text-slate-500">Lançamento no orçamento do casal</p>
                     </div>
                 </div>
-                <button type="button" @click="createTxModalOpen = false" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
-                    <x-lucide-x class="w-4 h-4" />
+                <button type="button" @click="createTxModalOpen = false" aria-label="Fechar" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
+                    <x-lucide-x class="w-5 h-5" />
                 </button>
             </div>
 
@@ -87,18 +103,18 @@
                 <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
                     <button
                         type="button"
-                        @click="type = 'expense'"
+                        @click="setType('expense')"
                         :class="type === 'expense' ? 'bg-white text-coral-600 shadow-xs font-extrabold' : 'text-slate-500 hover:text-slate-800 font-semibold'"
-                        class="py-2.5 text-xs rounded-xl transition flex items-center justify-center gap-1.5"
+                        class="min-h-[40px] py-2 text-xs rounded-xl transition flex items-center justify-center gap-1.5"
                     >
                         <x-lucide-arrow-down class="w-3.5 h-3.5" />
                         <span>Despesa</span>
                     </button>
                     <button
                         type="button"
-                        @click="type = 'income'; isInstallment = false"
+                        @click="setType('income')"
                         :class="type === 'income' ? 'bg-white text-mint-600 shadow-xs font-extrabold' : 'text-slate-500 hover:text-slate-800 font-semibold'"
-                        class="py-2.5 text-xs rounded-xl transition flex items-center justify-center gap-1.5"
+                        class="min-h-[40px] py-2 text-xs rounded-xl transition flex items-center justify-center gap-1.5"
                     >
                         <x-lucide-arrow-up class="w-3.5 h-3.5" />
                         <span>Receita</span>
@@ -118,7 +134,7 @@
                                 type="button"
                                 @click="isInstallment = false"
                                 :class="!isInstallment ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
-                                class="px-3 py-1 text-xs rounded-lg transition"
+                                class="min-h-[34px] px-3 py-1 text-xs rounded-lg transition"
                             >
                                 À vista
                             </button>
@@ -126,7 +142,7 @@
                                 type="button"
                                 @click="isInstallment = true; paymentMethod = 'credit_card'"
                                 :class="isInstallment ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
-                                class="px-3 py-1 text-xs rounded-lg transition"
+                                class="min-h-[34px] px-3 py-1 text-xs rounded-lg transition"
                             >
                                 Parcelado
                             </button>
@@ -185,11 +201,11 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                         <div>
-                            <label class="block text-xs text-amberfin-700 font-semibold mb-1">Quantidade (2 a 48)</label>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" @click="decrementInstallments()" class="w-9 h-9 rounded-xl bg-white border border-amberfin-200 text-amberfin-700 font-bold flex items-center justify-center hover:bg-amberfin-100 transition">&minus;</button>
-                                <input type="number" name="total_installments" min="2" max="48" x-model="installments" class="w-full text-center font-mono text-sm font-bold rounded-xl border-amberfin-200 bg-white focus:border-amberfin-500 focus:ring-amberfin-500 num" />
-                                <button type="button" @click="incrementInstallments()" class="w-9 h-9 rounded-xl bg-white border border-amberfin-200 text-amberfin-700 font-bold flex items-center justify-center hover:bg-amberfin-100 transition">+</button>
+                            <label class="block text-xs text-amberfin-700 font-semibold mb-1.5">Quantidade (2 a 48)</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="decrementInstallments()" aria-label="Diminuir parcelas" class="w-10 h-10 rounded-xl bg-white border border-amberfin-200 text-amberfin-700 font-bold flex items-center justify-center hover:bg-amberfin-100 active:scale-95 transition">&minus;</button>
+                                <input type="number" inputmode="numeric" name="total_installments" min="2" max="48" x-model="installments" class="w-full h-10 text-center font-mono text-sm font-bold rounded-xl border border-amberfin-200 bg-white focus:border-amberfin-500 focus:ring-amberfin-500 num" />
+                                <button type="button" @click="incrementInstallments()" aria-label="Aumentar parcelas" class="w-10 h-10 rounded-xl bg-white border border-amberfin-200 text-amberfin-700 font-bold flex items-center justify-center hover:bg-amberfin-100 active:scale-95 transition">+</button>
                             </div>
                         </div>
 
@@ -201,17 +217,15 @@
                     </div>
                 </div>
 
-                <!-- Category & Account -->
+                <!-- Category (Smart-filtered by type) & Account -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     <div>
                         <label for="modal_category_id" class="fin-label block mb-1.5">Categoria</label>
                         <select name="category_id" id="modal_category_id" x-model="categoryId" required class="fin-input">
                             <option value="">Selecione...</option>
-                            @foreach ($modalCategories as $cat)
-                                <option value="{{ $cat->id }}">
-                                    {{ $cat->name }} ({{ $cat->type === 'expense' ? 'Despesa' : 'Receita' }})
-                                </option>
-                            @endforeach
+                            <template x-for="cat in filteredCategories" :key="cat.id">
+                                <option :value="cat.id" x-text="cat.name"></option>
+                            </template>
                         </select>
                     </div>
 

@@ -25,27 +25,28 @@
         }"
         @keydown.escape.window="createAccModalOpen = false; editAccountModalOpen = false"
     >
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
+        <!-- Header (Inline iOS action pill on mobile & desktop) -->
+        <div class="flex items-end justify-between gap-3">
+            <div class="min-w-0">
                 <p class="text-xs font-semibold text-slate-500">Saldos e carteiras</p>
-                <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5">Contas bancárias</h1>
+                <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">Contas bancárias</h1>
             </div>
-            <button type="button" @click="createAccModalOpen = true; window.haptic('light')" class="btn-primary self-start sm:self-auto">
+            <button type="button" @click="createAccModalOpen = true; window.haptic('light')" class="btn-primary shrink-0 px-3.5 sm:px-4">
                 <x-lucide-plus class="w-4 h-4" />
-                <span>Nova conta</span>
+                <span class="hidden sm:inline">Nova conta</span>
+                <span class="sm:hidden">Nova</span>
             </button>
         </div>
 
         <!-- Consolidated Total Hero Card -->
-        <section class="fin-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section class="fin-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-cobalt-50 text-cobalt-600 flex items-center justify-center shrink-0">
                     <x-lucide-wallet class="w-6 h-6" />
                 </div>
                 <div>
                     <span class="text-xs font-bold text-slate-500">Saldo consolidado em todas as contas</span>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 num mt-0.5 transition" :class="privacyMode ? 'blur-md select-none' : ''">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 num mt-0.5 transition whitespace-nowrap" :class="privacyMode ? 'blur-md select-none' : ''">
                         R$ {{ number_format($totalConsolidated, 2, ',', '.') }}
                     </div>
                 </div>
@@ -56,15 +57,16 @@
             </div>
         </section>
 
-        <!-- Accounts Grid -->
+        <!-- Accounts Grid (Clean Organizze / Minhas Economias bank cards — zero AI blobs or dots) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @forelse ($accounts as $acc)
-                <article class="fin-card p-6 hover:shadow-card-hover transition flex flex-col justify-between relative overflow-hidden">
-                    <div class="absolute top-0 inset-x-0 h-1.5" style="background-color: {{ $acc->color }}"></div>
-
+                <article class="fin-card p-6 hover:shadow-card-hover transition flex flex-col justify-between">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-xs" style="background-color: {{ $acc->color }}">
+                            <div
+                                class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0"
+                                style="background-color: {{ $acc->color }}"
+                            >
                                 <x-lucide-landmark class="w-5 h-5" />
                             </div>
                             <div class="min-w-0">
@@ -75,14 +77,25 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" @click="openEditAccount({{ json_encode($acc) }})" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition" title="Editar">
+                        <div class="flex items-center gap-1 shrink-0 -mr-1.5 -mt-1">
+                            <button
+                                type="button"
+                                @click="openEditAccount({{ json_encode($acc) }})"
+                                class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 active:scale-95 transition"
+                                title="Editar conta"
+                                aria-label="Editar conta {{ $acc->name }}"
+                            >
                                 <x-lucide-pencil class="w-4 h-4" />
                             </button>
                             <form method="POST" action="{{ route('accounts.destroy', $acc) }}" onsubmit="return confirm('Deseja excluir esta conta? Todas as transações associadas serão removidas.');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="p-2 text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 transition" title="Excluir">
+                                <button
+                                    type="submit"
+                                    class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 active:scale-95 transition"
+                                    title="Excluir conta"
+                                    aria-label="Excluir conta {{ $acc->name }}"
+                                >
                                     <x-lucide-trash-2 class="w-4 h-4" />
                                 </button>
                             </form>
@@ -91,7 +104,7 @@
 
                     <div class="mt-7 pt-4 border-t border-slate-100">
                         <span class="fin-label block">Saldo atual</span>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight num mt-1 transition" :class="privacyMode ? 'blur-md select-none' : ''">
+                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight num mt-1 transition whitespace-nowrap" :class="privacyMode ? 'blur-md select-none' : ''">
                             {{ $acc->formatted_current_balance }}
                         </div>
                         <div class="mt-2 text-xs text-slate-400 font-medium">
@@ -111,19 +124,21 @@
             @endforelse
         </div>
 
-        <!-- Create Account Modal -->
+        <!-- Create Account Modal (iOS Bottom Sheet on mobile) -->
         <div x-show="createAccModalOpen" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
-            <div class="flex items-center justify-center min-h-dvh px-4 py-8">
+            <div class="flex items-end sm:items-center justify-center min-h-dvh p-0 sm:px-4 sm:py-8">
                 <div x-show="createAccModalOpen" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm" @click="createAccModalOpen = false"></div>
 
-                <div x-show="createAccModalOpen" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-4 scale-95" class="relative z-10 w-full max-w-md p-6 bg-white rounded-3xl shadow-modal border border-slate-900/[0.06]">
+                <div x-show="createAccModalOpen" x-transition:enter="ease-out duration-250" x-transition:enter-start="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95" class="relative z-10 w-full max-w-md px-5 pt-4 sm:p-6 bg-white rounded-t-[28px] sm:rounded-3xl shadow-modal border border-slate-900/[0.06] ios-sheet max-h-[90dvh] overflow-y-auto">
+                    <div class="ios-sheet-handle" aria-hidden="true"></div>
+
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                         <div>
                             <h3 class="text-base font-extrabold text-slate-900">Nova conta bancária</h3>
                             <p class="text-xs text-slate-500">Adicione uma carteira ou conta corrente</p>
                         </div>
-                        <button type="button" @click="createAccModalOpen = false" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
-                            <x-lucide-x class="w-4 h-4" />
+                        <button type="button" @click="createAccModalOpen = false" aria-label="Fechar" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
+                            <x-lucide-x class="w-5 h-5" />
                         </button>
                     </div>
 
@@ -144,12 +159,12 @@
 
                         <div>
                             <label class="fin-label block mb-2">Cor do banco</label>
-                            <div class="flex items-center gap-2 flex-wrap">
+                            <div class="flex items-center gap-2.5 flex-wrap">
                                 @php
                                     $bankColors = ['#2563EB', '#820AD1', '#EC7000', '#059669', '#E11D48', '#0F172A', '#0D9488'];
                                 @endphp
                                 @foreach ($bankColors as $bColor)
-                                    <button type="button" @click="selectedColor = '{{ $bColor }}'" class="w-8 h-8 rounded-full border-2 transition hover:scale-105" :class="selectedColor === '{{ $bColor }}' ? 'border-slate-900 ring-2 ring-slate-200 scale-105' : 'border-white'" style="background-color: {{ $bColor }}"></button>
+                                    <button type="button" @click="selectedColor = '{{ $bColor }}'" class="w-9 h-9 rounded-full border-2 transition hover:scale-105 active:scale-95" :class="selectedColor === '{{ $bColor }}' ? 'border-slate-900 ring-2 ring-slate-200 scale-105' : 'border-white'" style="background-color: {{ $bColor }}"></button>
                                 @endforeach
                             </div>
                             <input type="hidden" name="color" :value="selectedColor">

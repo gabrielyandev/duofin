@@ -63,15 +63,16 @@
         }"
         @keydown.escape.window="deleteModalOpen = false; editTxModalOpen = false"
     >
-        <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
+        <!-- Header (Inline iOS CTA on mobile & desktop) -->
+        <div class="flex items-end justify-between gap-3">
+            <div class="min-w-0">
                 <p class="text-xs font-semibold text-slate-500">Extrato compartilhado</p>
-                <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5">Lançamentos</h1>
+                <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">Lançamentos</h1>
             </div>
-            <button type="button" @click="createTxModalOpen = true" class="btn-primary self-start sm:self-auto">
+            <button type="button" @click="createTxModalOpen = true" class="btn-primary shrink-0 px-3.5 sm:px-4">
                 <x-lucide-plus class="w-4 h-4" />
-                <span>Novo lançamento</span>
+                <span class="hidden sm:inline">Novo lançamento</span>
+                <span class="sm:hidden">Novo</span>
             </button>
         </div>
 
@@ -83,30 +84,30 @@
             </div>
             <div class="fin-card p-4 sm:p-5">
                 <span class="text-xs font-bold text-slate-500 block">Entradas pagas</span>
-                <div class="text-xl sm:text-2xl font-extrabold text-mint-600 mt-1.5 num transition" :class="privacyMode ? 'blur-md select-none' : ''">
+                <div class="text-xl sm:text-2xl font-extrabold text-mint-600 mt-1.5 num transition whitespace-nowrap" :class="privacyMode ? 'blur-md select-none' : ''">
                     R$ {{ number_format($totalIncome, 2, ',', '.') }}
                 </div>
             </div>
             <div class="fin-card p-4 sm:p-5">
                 <span class="text-xs font-bold text-slate-500 block">Despesas no filtro</span>
-                <div class="text-xl sm:text-2xl font-extrabold text-coral-600 mt-1.5 num transition" :class="privacyMode ? 'blur-md select-none' : ''">
+                <div class="text-xl sm:text-2xl font-extrabold text-coral-600 mt-1.5 num transition whitespace-nowrap" :class="privacyMode ? 'blur-md select-none' : ''">
                     R$ {{ number_format($totalExpense, 2, ',', '.') }}
                 </div>
             </div>
             <div class="fin-card p-4 sm:p-5">
                 <span class="text-xs font-bold text-slate-500 block">Saldo do período</span>
-                <div class="text-xl sm:text-2xl font-extrabold mt-1.5 num transition {{ $periodBalance >= 0 ? 'text-slate-900' : 'text-coral-600' }}" :class="privacyMode ? 'blur-md select-none' : ''">
+                <div class="text-xl sm:text-2xl font-extrabold mt-1.5 num transition whitespace-nowrap {{ $periodBalance >= 0 ? 'text-slate-900' : 'text-coral-600' }}" :class="privacyMode ? 'blur-md select-none' : ''">
                     R$ {{ number_format($periodBalance, 2, ',', '.') }}
                 </div>
             </div>
         </section>
 
-        <!-- Filters -->
+        <!-- Filters (42px Apple HIG inputs + single custom chevron) -->
         <form method="GET" action="{{ route('transactions.index') }}" class="fin-card p-4 sm:p-5 space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div>
                     <label class="fin-label block mb-1">Ano</label>
-                    <select name="year" class="fin-input text-xs py-2">
+                    <select name="year" class="fin-input text-xs">
                         @for ($y = now()->year - 2; $y <= now()->year + 2; $y++)
                             <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
                         @endfor
@@ -115,7 +116,7 @@
 
                 <div>
                     <label class="fin-label block mb-1">Mês</label>
-                    <select name="month" class="fin-input text-xs py-2">
+                    <select name="month" class="fin-input text-xs">
                         @php
                             $months = [
                                 1 => 'Janeiro', 2 => 'Fevereiro', 3 => 'Março', 4 => 'Abril',
@@ -131,7 +132,7 @@
 
                 <div>
                     <label class="fin-label block mb-1">Categoria</label>
-                    <select name="category_id" class="fin-input text-xs py-2">
+                    <select name="category_id" class="fin-input text-xs">
                         <option value="">Todas</option>
                         @foreach ($categories as $cat)
                             <option value="{{ $cat->id }}" {{ $selectedCategoryId == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
@@ -141,7 +142,7 @@
 
                 <div>
                     <label class="fin-label block mb-1">Conta</label>
-                    <select name="account_id" class="fin-input text-xs py-2">
+                    <select name="account_id" class="fin-input text-xs">
                         <option value="">Todas</option>
                         @foreach ($accounts as $acc)
                             <option value="{{ $acc->id }}" {{ $selectedAccountId == $acc->id ? 'selected' : '' }}>{{ $acc->name }}</option>
@@ -151,7 +152,7 @@
 
                 <div>
                     <label class="fin-label block mb-1">Situação</label>
-                    <select name="status" class="fin-input text-xs py-2">
+                    <select name="status" class="fin-input text-xs">
                         <option value="">Todas</option>
                         <option value="paid" {{ $selectedStatus === 'paid' ? 'selected' : '' }}>Pago / Recebido</option>
                         <option value="pending" {{ $selectedStatus === 'pending' ? 'selected' : '' }}>Pendente</option>
@@ -160,7 +161,7 @@
 
                 <div>
                     <label class="fin-label block mb-1">Tipo</label>
-                    <select name="type" class="fin-input text-xs py-2">
+                    <select name="type" class="fin-input text-xs">
                         <option value="">Todos</option>
                         <option value="expense" {{ $selectedType === 'expense' ? 'selected' : '' }}>Despesa</option>
                         <option value="income" {{ $selectedType === 'income' ? 'selected' : '' }}>Receita</option>
@@ -170,15 +171,15 @@
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
                 <div class="relative w-full sm:max-w-sm">
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Buscar por descrição..." enterkeyhint="search" class="fin-input text-xs py-2 pl-9" />
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Buscar por descrição..." enterkeyhint="search" class="fin-input text-xs pl-9" />
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                        <x-lucide-search class="w-3.5 h-3.5" />
+                        <x-lucide-search class="w-4 h-4" />
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 justify-end shrink-0">
-                    <a href="{{ route('transactions.index') }}" class="btn-secondary py-2">Limpar</a>
-                    <button type="submit" class="btn-dark py-2 px-5">Filtrar</button>
+                    <a href="{{ route('transactions.index') }}" class="btn-secondary">Limpar</a>
+                    <button type="submit" class="btn-dark px-5">Filtrar</button>
                 </div>
             </div>
         </form>
@@ -196,8 +197,8 @@
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-xs font-bold text-slate-700 num shrink-0">{{ $tx->due_date->format('d/m/Y') }}</span>
                                 @if ($tx->category)
-                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold truncate" style="background-color: {{ $tx->category->color }}18; color: {{ $tx->category->color }}">
-                                        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: {{ $tx->category->color }}"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold truncate" style="background-color: {{ $tx->category->color }}16; color: {{ $tx->category->color }}">
+                                        <x-category-icon :icon="$tx->category->icon" class="w-3 h-3 shrink-0" />
                                         <span class="truncate">{{ $tx->category->name }}</span>
                                     </span>
                                 @endif
@@ -206,9 +207,14 @@
                             <form method="POST" action="{{ route('transactions.update-status', $tx) }}" class="shrink-0">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition {{ $tx->isPaid() ? 'bg-mint-50 text-mint-700' : 'bg-amberfin-50 text-amberfin-700' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $tx->isPaid() ? 'bg-mint-600' : 'bg-amberfin-500' }}"></span>
-                                    <span>{{ $tx->isPaid() ? 'Pago' : 'Pendente' }}</span>
+                                <button type="submit" class="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 rounded-xl text-[11px] font-bold active:scale-95 transition {{ $tx->isPaid() ? 'bg-mint-50 text-mint-700' : 'bg-amberfin-50 text-amberfin-700' }}">
+                                    @if ($tx->isPaid())
+                                        <x-lucide-check-circle-2 class="w-3.5 h-3.5 text-mint-600" />
+                                        <span>Pago</span>
+                                    @else
+                                        <x-lucide-clock class="w-3.5 h-3.5 text-amberfin-600" />
+                                        <span>Pendente</span>
+                                    @endif
                                 </button>
                             </form>
                         </div>
@@ -227,7 +233,7 @@
                                     @endif
                                 </div>
                             </div>
-                            <div class="text-sm font-extrabold shrink-0 num {{ $tx->isIncome() ? 'text-mint-600' : 'text-slate-900' }}" :class="privacyMode ? 'blur-sm select-none' : ''">
+                            <div class="text-sm font-extrabold shrink-0 num whitespace-nowrap {{ $tx->isIncome() ? 'text-mint-600' : 'text-slate-900' }}" :class="privacyMode ? 'blur-sm select-none' : ''">
                                 {{ $tx->isIncome() ? '+' : '-' }} {{ $tx->formatted_amount }}
                             </div>
                         </div>
@@ -239,11 +245,11 @@
                                 <span class="truncate">{{ $tx->user?->name }}</span>
                             </div>
 
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" @click="openEditTx({{ json_encode($tx) }})" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition" title="Editar">
+                            <div class="flex items-center gap-1 shrink-0 -mr-1.5">
+                                <button type="button" @click="openEditTx({{ json_encode($tx) }})" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 active:scale-95 transition" title="Editar" aria-label="Editar {{ $tx->description }}">
                                     <x-lucide-pencil class="w-4 h-4" />
                                 </button>
-                                <button type="button" @click="confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')" class="p-1.5 text-slate-400 hover:text-coral-600 rounded-lg hover:bg-coral-50 transition" title="Excluir">
+                                <button type="button" @click="confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 active:scale-95 transition" title="Excluir" aria-label="Excluir {{ $tx->description }}">
                                     <x-lucide-trash-2 class="w-4 h-4" />
                                 </button>
                             </div>
@@ -301,8 +307,8 @@
 
                                 <td class="py-3.5 px-5 whitespace-nowrap">
                                     @if ($tx->category)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold" style="background-color: {{ $tx->category->color }}18; color: {{ $tx->category->color }}">
-                                            <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $tx->category->color }}"></span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold" style="background-color: {{ $tx->category->color }}16; color: {{ $tx->category->color }}">
+                                            <x-category-icon :icon="$tx->category->icon" class="w-3.5 h-3.5" />
                                             <span>{{ $tx->category->name }}</span>
                                         </span>
                                     @else
@@ -327,9 +333,14 @@
                                     <form method="POST" action="{{ route('transactions.update-status', $tx) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" title="Alternar status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition active:scale-95 {{ $tx->isPaid() ? 'bg-mint-50 text-mint-700 hover:bg-mint-100' : 'bg-amberfin-50 text-amberfin-700 hover:bg-amberfin-100' }}">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $tx->isPaid() ? 'bg-mint-600' : 'bg-amberfin-500' }}"></span>
-                                            <span>{{ $tx->isPaid() ? 'Pago' : 'Pendente' }}</span>
+                                        <button type="submit" title="Alternar status" class="min-h-[30px] inline-flex items-center gap-1.5 px-2.5 rounded-xl text-[11px] font-bold transition active:scale-95 {{ $tx->isPaid() ? 'bg-mint-50 text-mint-700 hover:bg-mint-100' : 'bg-amberfin-50 text-amberfin-700 hover:bg-amberfin-100' }}">
+                                            @if ($tx->isPaid())
+                                                <x-lucide-check-circle-2 class="w-3.5 h-3.5 text-mint-600" />
+                                                <span>Pago</span>
+                                            @else
+                                                <x-lucide-clock class="w-3.5 h-3.5 text-amberfin-600" />
+                                                <span>Pendente</span>
+                                            @endif
                                         </button>
                                     </form>
                                 </td>
@@ -340,10 +351,10 @@
 
                                 <td class="py-3.5 px-5 whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-1">
-                                        <button type="button" @click="openEditTx({{ json_encode($tx) }})" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition" title="Editar">
+                                        <button type="button" @click="openEditTx({{ json_encode($tx) }})" class="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition" title="Editar" aria-label="Editar {{ $tx->description }}">
                                             <x-lucide-pencil class="w-4 h-4" />
                                         </button>
-                                        <button type="button" @click="confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')" class="p-1.5 text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 transition" title="Excluir">
+                                        <button type="button" @click="confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')" class="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 transition" title="Excluir" aria-label="Excluir {{ $tx->description }}">
                                             <x-lucide-trash-2 class="w-4 h-4" />
                                         </button>
                                     </div>
@@ -368,32 +379,39 @@
             @endif
         </section>
 
-        <!-- Delete Confirmation Modal -->
+        <!-- Delete Confirmation Modal (iOS Bottom Sheet on mobile) -->
         <div x-show="deleteModalOpen" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
-            <div class="flex items-center justify-center min-h-dvh px-4 py-8">
+            <div class="flex items-end sm:items-center justify-center min-h-dvh p-0 sm:px-4 sm:py-8">
                 <div x-show="deleteModalOpen" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm" @click="deleteModalOpen = false"></div>
 
-                <div x-show="deleteModalOpen" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 scale-100" x-transition:leave-end="opacity-0 translate-y-4 scale-95" class="relative z-10 w-full max-w-md p-6 bg-white rounded-3xl shadow-modal border border-slate-900/[0.06]">
-                    <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
-                        <div class="w-10 h-10 rounded-2xl bg-coral-50 text-coral-600 flex items-center justify-center">
-                            <x-lucide-alert-triangle class="w-5 h-5" />
+                <div x-show="deleteModalOpen" x-transition:enter="ease-out duration-250" x-transition:enter-start="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95" class="relative z-10 w-full max-w-md px-5 pt-4 sm:p-6 bg-white rounded-t-[28px] sm:rounded-3xl shadow-modal border border-slate-900/[0.06] ios-sheet">
+                    <div class="ios-sheet-handle" aria-hidden="true"></div>
+
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-coral-50 text-coral-600 flex items-center justify-center">
+                                <x-lucide-alert-triangle class="w-5 h-5" />
+                            </div>
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900">Excluir lançamento</h3>
+                                <p class="text-xs text-slate-500">Esta ação não pode ser desfeita</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-base font-extrabold text-slate-900">Excluir lançamento</h3>
-                            <p class="text-xs text-slate-500">Esta ação não pode ser desfeita</p>
-                        </div>
+                        <button type="button" @click="deleteModalOpen = false" aria-label="Fechar" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
+                            <x-lucide-x class="w-5 h-5" />
+                        </button>
                     </div>
 
                     <p class="mt-4 text-sm text-slate-600">
                         Deseja remover <strong class="text-slate-900" x-text="deleteTxDescription"></strong>?
                     </p>
 
-                    <div class="mt-6 space-y-2">
+                    <div class="mt-6 space-y-2.5">
                         <form method="POST" :action="deleteActionUrl">
                             @csrf
                             @method('DELETE')
                             <input type="hidden" name="delete_scope" value="only_this">
-                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-coral-600 hover:bg-coral-700 text-white transition flex items-center justify-center gap-1.5">
+                            <button type="submit" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold bg-coral-600 hover:bg-coral-700 text-white active:scale-[0.98] transition flex items-center justify-center gap-1.5">
                                 <x-lucide-trash-2 class="w-3.5 h-3.5" />
                                 <span x-text="deleteTxIsInstallment ? 'Excluir apenas esta parcela' : 'Excluir lançamento'"></span>
                             </button>
@@ -404,7 +422,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <input type="hidden" name="delete_scope" value="all_future">
-                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition flex items-center justify-center gap-1.5">
+                                <button type="submit" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white active:scale-[0.98] transition flex items-center justify-center gap-1.5">
                                     <x-lucide-calendar-x class="w-3.5 h-3.5 text-amberfin-400" />
                                     <span>Excluir esta e todas as parcelas futuras</span>
                                 </button>

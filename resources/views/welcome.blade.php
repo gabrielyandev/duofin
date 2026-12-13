@@ -42,10 +42,9 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                     <!-- Left Copy -->
                     <div class="lg:col-span-6">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cobalt-50 border border-cobalt-200/70 text-cobalt-700 text-xs font-bold mb-5">
-                            <span class="w-2 h-2 rounded-full bg-cobalt-600"></span>
-                            <span>Controle financeiro compartilhado para 2 pessoas</span>
-                        </span>
+                        <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-cobalt-600 mb-3">
+                            Controle financeiro para 2 pessoas
+                        </p>
 
                         <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
                             Organize as finanças do casal em um só lugar.
@@ -122,31 +121,40 @@
                             <!-- Donut + Couple Split Preview -->
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-slate-50/90 border border-slate-100">
                                 <div class="sm:col-span-5 flex justify-center">
-                                    <div class="relative w-28 h-28">
-                                        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
-                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#E2E8F0" stroke-width="12" />
-                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#2563EB" stroke-width="12" stroke-linecap="round" stroke-dasharray="140 289" stroke-dashoffset="0" />
-                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#059669" stroke-width="12" stroke-linecap="round" stroke-dasharray="75 289" stroke-dashoffset="-145" />
-                                            <circle cx="60" cy="60" r="46" fill="none" stroke="#F59E0B" stroke-width="12" stroke-linecap="round" stroke-dasharray="60 289" stroke-dashoffset="-225" />
+                                    <div class="relative w-32 h-32">
+                                        <svg viewBox="0 0 132 132" class="w-full h-full -rotate-90" aria-hidden="true">
+                                            <circle cx="66" cy="66" r="52" fill="none" stroke="#E2E8F0" stroke-width="11" />
+                                            <circle cx="66" cy="66" r="52" fill="none" stroke="#2563EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="155 327" stroke-dashoffset="0" />
+                                            <circle cx="66" cy="66" r="52" fill="none" stroke="#059669" stroke-width="11" stroke-linecap="round" stroke-dasharray="84 327" stroke-dashoffset="-162" />
+                                            <circle cx="66" cy="66" r="52" fill="none" stroke="#F59E0B" stroke-width="11" stroke-linecap="round" stroke-dasharray="68 327" stroke-dashoffset="-252" />
                                         </svg>
-                                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                            <span class="text-[9px] font-bold uppercase text-slate-400">Categorias</span>
-                                            <span class="text-xs font-extrabold text-slate-900">5 ativas</span>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
+                                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Mês</span>
+                                            <span class="text-xs font-extrabold text-slate-900 mt-0.5">5 cat.</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="sm:col-span-7 space-y-2 text-xs">
+                                <div class="sm:col-span-7 space-y-2.5 text-xs">
                                     <div class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-cobalt-600"></span>Moradia</span>
+                                        <span class="flex items-center gap-2 font-bold text-slate-700">
+                                            <span class="w-6 h-6 rounded-lg bg-cobalt-50 text-cobalt-600 inline-flex items-center justify-center"><x-lucide-home class="w-3.5 h-3.5" /></span>
+                                            Moradia
+                                        </span>
                                         <span class="font-extrabold text-slate-900 num">R$ 2.400,00</span>
                                     </div>
                                     <div class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-mint-600"></span>Mercado</span>
+                                        <span class="flex items-center gap-2 font-bold text-slate-700">
+                                            <span class="w-6 h-6 rounded-lg bg-mint-50 text-mint-600 inline-flex items-center justify-center"><x-lucide-shopping-cart class="w-3.5 h-3.5" /></span>
+                                            Mercado
+                                        </span>
                                         <span class="font-extrabold text-slate-900 num">R$ 850,40</span>
                                     </div>
                                     <div class="flex items-center justify-between">
-                                        <span class="flex items-center gap-2 font-bold text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-amberfin-500"></span>Parcelas</span>
+                                        <span class="flex items-center gap-2 font-bold text-slate-700">
+                                            <span class="w-6 h-6 rounded-lg bg-amberfin-50 text-amberfin-600 inline-flex items-center justify-center"><x-lucide-layers class="w-3.5 h-3.5" /></span>
+                                            Parcelas
+                                        </span>
                                         <span class="font-extrabold text-slate-900 num">R$ 950,00</span>
                                     </div>
                                 </div>

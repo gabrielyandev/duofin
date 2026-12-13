@@ -1,6 +1,6 @@
-<!-- Edit Account Modal -->
+<!-- Edit Account Modal (iOS Bottom Sheet on mobile) -->
 <div x-show="editAccountModalOpen" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
-    <div class="flex items-center justify-center min-h-dvh px-4 py-8">
+    <div class="flex items-end sm:items-center justify-center min-h-dvh p-0 sm:px-4 sm:py-8">
         <div
             x-show="editAccountModalOpen"
             x-transition:enter="ease-out duration-200"
@@ -15,14 +15,16 @@
 
         <div
             x-show="editAccountModalOpen"
-            x-transition:enter="ease-out duration-200"
-            x-transition:enter-start="opacity-0 translate-y-4 scale-95"
-            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+            x-transition:enter="ease-out duration-250"
+            x-transition:enter-start="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
             x-transition:leave="ease-in duration-150"
-            x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-            x-transition:leave-end="opacity-0 translate-y-4 scale-95"
-            class="relative z-10 w-full max-w-md p-6 bg-white rounded-3xl shadow-modal border border-slate-900/[0.06]"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-4 sm:scale-95"
+            class="relative z-10 w-full max-w-md px-5 pt-4 sm:p-6 bg-white rounded-t-[28px] sm:rounded-3xl shadow-modal border border-slate-900/[0.06] ios-sheet max-h-[90dvh] overflow-y-auto"
         >
+            <div class="ios-sheet-handle" aria-hidden="true"></div>
+
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-cobalt-50 text-cobalt-600 flex items-center justify-center">
@@ -33,8 +35,8 @@
                         <p class="text-xs text-slate-500">Atualize nome, saldo inicial ou cor</p>
                     </div>
                 </div>
-                <button type="button" @click="editAccountModalOpen = false; window.haptic('light')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
-                    <x-lucide-x class="w-4 h-4" />
+                <button type="button" @click="editAccountModalOpen = false; window.haptic('light')" aria-label="Fechar" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
+                    <x-lucide-x class="w-5 h-5" />
                 </button>
             </div>
 
@@ -61,7 +63,7 @@
 
                 <div>
                     <label class="fin-label block mb-2">Cor de identificação</label>
-                    <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex items-center gap-2.5 flex-wrap">
                         @php
                             $colors = ['#2563EB', '#820AD1', '#EC7000', '#059669', '#E11D48', '#0F172A', '#0D9488', '#D97706'];
                         @endphp
@@ -69,11 +71,11 @@
                             <button
                                 type="button"
                                 @click="editAccountData.color = '{{ $c }}'; window.haptic('light')"
-                                class="w-8 h-8 rounded-full transition hover:scale-105 flex items-center justify-center shrink-0 border-2"
+                                class="w-9 h-9 rounded-full transition hover:scale-105 active:scale-95 flex items-center justify-center shrink-0 border-2"
                                 :class="editAccountData.color === '{{ $c }}' ? 'border-slate-900 scale-105 ring-2 ring-slate-200' : 'border-white'"
                                 style="background-color: {{ $c }}"
                             >
-                                <span x-show="editAccountData.color === '{{ $c }}'" class="text-white text-[10px] font-bold">✓</span>
+                                <span x-show="editAccountData.color === '{{ $c }}'" class="text-white text-xs font-bold">✓</span>
                             </button>
                         @endforeach
                     </div>
