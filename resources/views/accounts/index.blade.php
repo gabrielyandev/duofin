@@ -31,11 +31,17 @@
                 <p class="text-xs font-semibold text-slate-500">Saldos e carteiras</p>
                 <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">Contas bancárias</h1>
             </div>
-            <button type="button" @click="createAccModalOpen = true; window.haptic('light')" class="btn-primary shrink-0 px-3.5 sm:px-4">
-                <x-lucide-plus class="w-4 h-4" />
-                <span class="hidden sm:inline">Nova conta</span>
-                <span class="sm:hidden">Nova</span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('transactions.import.create') }}" class="btn-secondary px-3 sm:px-3.5" title="Importar extrato OFX ou CSV">
+                    <x-lucide-upload class="w-4 h-4 text-slate-500" />
+                    <span class="hidden sm:inline">Importar OFX/CSV</span>
+                </a>
+                <button type="button" @click="createAccModalOpen = true; window.haptic('light')" class="btn-primary px-3.5 sm:px-4">
+                    <x-lucide-plus class="w-4 h-4" />
+                    <span class="hidden sm:inline">Nova conta</span>
+                    <span class="sm:hidden">Nova</span>
+                </button>
+            </div>
         </div>
 
         <!-- Consolidated Total Hero Card -->

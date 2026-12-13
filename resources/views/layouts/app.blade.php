@@ -77,13 +77,9 @@
                     >
                         <div class="flex items-center gap-1">
                             @forelse ($workspaceMembers as $member)
-                                <span class="w-7 h-7 rounded-full text-[10px] font-extrabold text-white flex items-center justify-center shadow-xs {{ $loop->first ? 'bg-cobalt-600' : 'bg-teal-600' }}">
-                                    {{ $member->initials }}
-                                </span>
+                                <x-user-avatar :user="$member" size="sm" :tone="$loop->first ? 'cobalt' : 'teal'" class="shadow-xs" />
                             @empty
-                                <span class="w-7 h-7 rounded-full bg-cobalt-600 text-white text-[10px] font-extrabold flex items-center justify-center">
-                                    {{ Auth::user()->initials }}
-                                </span>
+                                <x-user-avatar :user="Auth::user()" size="sm" tone="cobalt" />
                             @endforelse
                         </div>
                         <span class="text-xs font-bold text-slate-700">
@@ -122,9 +118,7 @@
                             class="flex items-center justify-center sm:justify-start gap-2 w-11 h-11 sm:w-auto sm:h-10 p-0 sm:pl-1.5 sm:pr-3 rounded-full bg-transparent sm:bg-white/85 sm:hover:bg-white sm:border sm:border-slate-900/[0.07] active:scale-95 transition"
                             aria-label="Menu da conta"
                         >
-                            <span class="w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-slate-900 text-white text-xs sm:text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">
-                                {{ Auth::user()->initials }}
-                            </span>
+                            <x-user-avatar :user="Auth::user()" size="sm" tone="dark" class="w-9 h-9 sm:w-7 sm:h-7 text-xs sm:text-[11px] ring-2 ring-white shadow-xs" />
                             <span class="hidden sm:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">
                                 {{ explode(' ', trim(Auth::user()->name))[0] }}
                             </span>
@@ -372,9 +366,7 @@
                             @forelse ($workspaceMembers as $member)
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-full {{ $loop->first ? 'bg-cobalt-600' : 'bg-teal-600' }} text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                                            {{ $member->initials }}
-                                        </div>
+                                        <x-user-avatar :user="$member" size="md" :tone="$loop->first ? 'cobalt' : 'teal'" />
                                         <div class="min-w-0">
                                             <div class="text-sm font-bold text-slate-900 truncate">{{ $member->name }}</div>
                                             <div class="text-[11px] text-slate-500 truncate">{{ $member->email }}</div>

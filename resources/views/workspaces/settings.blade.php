@@ -12,9 +12,7 @@
                 <div class="flex items-center gap-4">
                     <div class="flex items-center -space-x-2.5 shrink-0">
                         @foreach ($members as $member)
-                            <div class="w-12 h-12 rounded-full ring-2 ring-cobalt-600 {{ $loop->first ? 'bg-white text-cobalt-700' : 'bg-teal-500 text-white' }} font-extrabold flex items-center justify-center text-sm shadow-sm">
-                                {{ $member->initials }}
-                            </div>
+                            <x-user-avatar :user="$member" size="xl" :tone="$loop->first ? 'light' : 'teal'" class="ring-2 ring-cobalt-600 shadow-sm" />
                         @endforeach
                         @if ($members->count() < 2)
                             <div class="w-12 h-12 rounded-full border-2 border-dashed border-white/40 bg-white/10 text-white/80 flex items-center justify-center">
@@ -73,9 +71,7 @@
                 @foreach ($members as $member)
                     <div class="py-3.5 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-full {{ $loop->first ? 'bg-cobalt-600' : 'bg-teal-600' }} text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-                                {{ $member->initials }}
-                            </div>
+                            <x-user-avatar :user="$member" size="lg" :tone="$loop->first ? 'cobalt' : 'teal'" />
                             <div class="min-w-0">
                                 <div class="text-sm font-bold text-slate-900 flex items-center gap-1.5 truncate">
                                     <span>{{ $member->name }}</span>

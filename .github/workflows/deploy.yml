@@ -28,6 +28,9 @@ jobs:
             docker exec duofin_app npm install
             docker exec duofin_app npm run build
             docker exec duofin_app php artisan migrate --force
+            docker exec duofin_app php artisan storage:link || true
+            docker exec duofin_app chown -R www-data:www-data storage bootstrap/cache
+            docker exec duofin_app chmod -R 775 storage bootstrap/cache
             docker exec duofin_app php artisan optimize:clear
             docker exec duofin_app php artisan config:cache
             docker exec duofin_app php artisan route:cache

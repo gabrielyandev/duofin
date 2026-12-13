@@ -147,6 +147,7 @@ class DashboardMetricsService
                 'user_id' => $member->id,
                 'name' => $member->name,
                 'initials' => $member->initials,
+                'avatar_url' => $member->avatar_url,
                 'role' => $member->pivot?->role ?? 'partner',
                 'total' => $userExpenses,
                 'formatted_total' => 'R$ '.number_format($userExpenses, 2, ',', '.'),

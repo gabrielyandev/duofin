@@ -33,8 +33,13 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && npm run build \
     && rm -rf node_modules
 
-# Define as permissões corretas para o Laravel
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+# Define limites de upload (fotos de perfil e extratos OFX/CSV)
+RUN printf "upload_max_filesize=10M\npost_max_size=12M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
+# Define as permissões corretas para o Laravel e cria symlink de storage público
+RUN mkdir -p /var/www/html/storage/app/public/avatars \
+    && ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 EXPOSE 80

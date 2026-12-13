@@ -69,11 +69,18 @@
                 <p class="text-xs font-semibold text-slate-500">Extrato compartilhado</p>
                 <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">Lançamentos</h1>
             </div>
-            <button type="button" @click="createTxModalOpen = true" class="btn-primary shrink-0 px-3.5 sm:px-4">
-                <x-lucide-plus class="w-4 h-4" />
-                <span class="hidden sm:inline">Novo lançamento</span>
-                <span class="sm:hidden">Novo</span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('transactions.import.create') }}" class="btn-secondary px-3 sm:px-3.5" title="Importar extrato OFX ou CSV">
+                    <x-lucide-upload class="w-4 h-4 text-slate-500" />
+                    <span class="hidden sm:inline">Importar OFX/CSV</span>
+                    <span class="sm:hidden">Importar</span>
+                </a>
+                <button type="button" @click="createTxModalOpen = true" class="btn-primary px-3.5 sm:px-4">
+                    <x-lucide-plus class="w-4 h-4" />
+                    <span class="hidden sm:inline">Novo lançamento</span>
+                    <span class="sm:hidden">Novo</span>
+                </button>
+            </div>
         </div>
 
         <!-- Summary KPI Row -->
@@ -322,9 +329,7 @@
 
                                 <td class="py-3.5 px-5 whitespace-nowrap">
                                     <div class="flex items-center gap-2">
-                                        <div class="w-6 h-6 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                                            {{ $tx->user?->initials ?? '?' }}
-                                        </div>
+                                        <x-user-avatar :user="$tx->user" size="xs" tone="dark" />
                                         <span class="text-slate-600 font-semibold">{{ $tx->user?->name }}</span>
                                     </div>
                                 </td>

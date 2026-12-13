@@ -523,9 +523,13 @@
                             @foreach ($metrics['spending_by_member'] as $index => $memberData)
                                 <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-full {{ $index === 0 ? 'bg-cobalt-600' : 'bg-teal-600' }} text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-                                            {{ $memberData['initials'] }}
-                                        </div>
+                                        <x-user-avatar
+                                            :avatar-url="$memberData['avatar_url'] ?? null"
+                                            :initials="$memberData['initials']"
+                                            :name="$memberData['name']"
+                                            size="lg"
+                                            :tone="$index === 0 ? 'cobalt' : 'teal'"
+                                        />
                                         <div class="min-w-0">
                                             <div class="text-sm font-bold text-slate-900 truncate">{{ $memberData['name'] }}</div>
                                             <div class="text-[11px] text-slate-400 font-medium">{{ $memberData['role'] === 'owner' ? 'Proprietário' : 'Parceiro(a)' }}</div>

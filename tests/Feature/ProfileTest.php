@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -95,5 +98,150 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_user_can_upload_profile_avatar(): void
+    {
+        Storage::fake('public');
+
+        $workspace = Workspace::create([
+            'name' => 'Casal Teste',
+            'invite_code' => 'AVATAR01',
+        ]);
+        $user = User::factory()->create([
+            'current_workspace_id' => $workspace->id,
+        ]);
+        $workspace->users()->attach($user->id, ['role' => 'owner']);
+
+        $file = UploadedFile::fake()->image('perfil.png', 240, 240);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $file,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $user->refresh();
+
+        $this->assertNotNull($user->avatar_path);
+        $this->assertStringStartsWith('avatars/', $user->avatar_path);
+        $this->assertSame('/storage/'.$user->avatar_path, $user->avatar_url);
+        Storage::disk('public')->assertExists($user->avatar_path);
+
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertOk()
+            ->assertSee($user->avatar_url, false);
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee($user->avatar_url, false);
+    }
+
+    public function test_uploading_new_avatar_replaces_and_deletes_previous_file(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'avatar' => UploadedFile::fake()->image('primeira.jpg', 200, 200),
+        ])->assertSessionHasNoErrors();
+
+        $firstPath = $user->refresh()->avatar_path;
+        $this->assertNotNull($firstPath);
+        Storage::disk('public')->assertExists($firstPath);
+
+        $this->actingAs($user)->patch('/profile', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'avatar' => UploadedFile::fake()->image('segunda.png', 200, 200),
+        ])->assertSessionHasNoErrors();
+
+        $secondPath = $user->refresh()->avatar_path;
+        $this->assertNotNull($secondPath);
+        $this->assertNotSame($firstPath, $secondPath);
+        Storage::disk('public')->assertMissing($firstPath);
+        Storage::disk('public')->assertExists($secondPath);
+    }
+
+    public function test_user_can_remove_profile_avatar(): void
+    {
+        Storage::fake('public');
+
+        $storedPath = UploadedFile::fake()->image('atual.png', 200, 200)->store('avatars', 'public');
+        $user = User::factory()->create([
+            'avatar_path' => $storedPath,
+        ]);
+
+        Storage::disk('public')->assertExists($storedPath);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'remove_avatar' => '1',
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $user->refresh();
+
+        $this->assertNull($user->avatar_path);
+        $this->assertNull($user->avatar_url);
+        Storage::disk('public')->assertMissing($storedPath);
+    }
+
+    public function test_deleting_account_removes_stored_avatar(): void
+    {
+        Storage::fake('public');
+
+        $storedPath = UploadedFile::fake()->image('conta.png', 200, 200)->store('avatars', 'public');
+        $user = User::factory()->create([
+            'avatar_path' => $storedPath,
+        ]);
+
+        $this->actingAs($user)
+            ->delete('/profile', [
+                'password' => 'password',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        Storage::disk('public')->assertMissing($storedPath);
+    }
+
+    public function test_non_image_avatar_upload_is_rejected(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => UploadedFile::fake()->create('documento.pdf', 120, 'application/pdf'),
+            ]);
+
+        $response
+            ->assertSessionHasErrors('avatar')
+            ->assertRedirect('/profile');
+
+        $this->assertNull($user->refresh()->avatar_path);
     }
 }

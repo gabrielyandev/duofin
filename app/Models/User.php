@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'current_workspace_id'])]
+#[Fillable(['name', 'email', 'avatar_path', 'password', 'current_workspace_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -98,5 +98,21 @@ class User extends Authenticatable
         }
 
         return mb_strtoupper($initials);
+    }
+
+    /**
+     * Public URL for the user's uploaded profile photo, if present.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar_path, 'http://') || str_starts_with($this->avatar_path, 'https://')) {
+            return $this->avatar_path;
+        }
+
+        return '/storage/'.ltrim($this->avatar_path, '/');
     }
 }
