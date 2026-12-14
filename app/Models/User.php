@@ -60,6 +60,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Biometric passkeys registered by this user.
+     */
+    public function passkeys(): HasMany
+    {
+        return $this->hasMany(Passkey::class);
+    }
+
+    /**
+     * Web Push subscriptions registered by this user.
+     */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /**
+     * In-app notifications for this user.
+     */
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(AppNotification::class);
+    }
+
+    /**
      * Check if user is in a given workspace.
      */
     public function isInWorkspace(Workspace $workspace): bool

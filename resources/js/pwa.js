@@ -1,91 +1,167 @@
-// Register Service Worker in production or local development
-if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then((registration) => {
-        // Check for updates
-        registration.addEventListener('updatefound', () => {
-          const newWorker = registration.installing;
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                console.log('Nova versão do DuoFin disponível.');
-              }
-            });
-          }
-        });
-      })
-      .catch((error) => {
-        console.warn('Registro do ServiceWorker não foi concluído:', error);
-      });
-  });
+let waitingWorker = null;
+
+function isInstalledAppContext() {
+    if (typeof window === 'undefined') {
+        return false;
+    }
+
+    return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith('android-app://')
+    );
 }
 
-// Alpine.js components for PWA install prompt and network status
+function isIosSafariBrowser() {
+    if (typeof navigator === 'undefined') {
+        return false;
+    }
+
+    const ua = navigator.userAgent || '';
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+
+    return isIos && isSafari;
+}
+
+// Register Service Worker in production or local development
+if (
+    'serviceWorker' in navigator &&
+    (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1')
+) {
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+    });
+
+    window.addEventListener('load', () => {
+        navigator.serviceWorker
+            .register('/sw.js')
+            .then((registration) => {
+                if (registration.waiting) {
+                    waitingWorker = registration.waiting;
+                    window.dispatchEvent(new CustomEvent('duofin:sw-update-ready'));
+                }
+
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    if (!newWorker) return;
+
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            waitingWorker = newWorker;
+                            window.dispatchEvent(new CustomEvent('duofin:sw-update-ready'));
+                        }
+                    });
+                });
+            })
+            .catch((error) => {
+                console.warn('Registro do ServiceWorker não foi concluído:', error);
+            });
+    });
+}
+
+// Alpine.js components for PWA install prompt, iOS hint, SW update toast, and network status
 export function registerPwaComponents(Alpine) {
-  Alpine.data('pwaInstallPrompt', () => ({
-    deferredPrompt: null,
-    canInstall: false,
-    dismissed: false,
+    Alpine.data('pwaInstallPrompt', () => ({
+        deferredPrompt: null,
+        canInstall: false,
+        showIosGuide: false,
+        dismissed: false,
 
-    init() {
-      // Check if user already dismissed recently
-      const dismissedUntil = localStorage.getItem('duofin_pwa_dismissed_until');
-      if (dismissedUntil && Date.now() < Number(dismissedUntil)) {
-        this.dismissed = true;
-      }
+        init() {
+            if (isInstalledAppContext()) {
+                return;
+            }
 
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        this.deferredPrompt = e;
-        if (!this.dismissed) {
-          this.canInstall = true;
-        }
-      });
+            const dismissedUntil = localStorage.getItem('duofin_pwa_dismissed_until');
+            if (dismissedUntil && Date.now() < Number(dismissedUntil)) {
+                this.dismissed = true;
+                return;
+            }
 
-      window.addEventListener('appinstalled', () => {
-        this.canInstall = false;
-        this.deferredPrompt = null;
-      });
-    },
+            if (isIosSafariBrowser()) {
+                this.showIosGuide = true;
+                return;
+            }
 
-    async install() {
-      if (!this.deferredPrompt) {
-        return;
-      }
-      this.deferredPrompt.prompt();
-      const choice = await this.deferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        this.canInstall = false;
-      }
-      this.deferredPrompt = null;
-    },
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                this.deferredPrompt = e;
+                if (!this.dismissed) {
+                    this.canInstall = true;
+                }
+            });
 
-    dismiss() {
-      this.canInstall = false;
-      this.dismissed = true;
-      // Snooze for 7 days
-      localStorage.setItem('duofin_pwa_dismissed_until', (Date.now() + 7 * 24 * 60 * 60 * 1000).toString());
-    }
-  }));
+            window.addEventListener('appinstalled', () => {
+                this.canInstall = false;
+                this.deferredPrompt = null;
+            });
+        },
 
-  Alpine.data('networkStatus', () => ({
-    isOnline: navigator.onLine,
-    showOnlineAlert: false,
+        async install() {
+            if (!this.deferredPrompt) {
+                return;
+            }
+            this.deferredPrompt.prompt();
+            const choice = await this.deferredPrompt.userChoice;
+            if (choice.outcome === 'accepted') {
+                this.canInstall = false;
+            }
+            this.deferredPrompt = null;
+        },
 
-    init() {
-      window.addEventListener('online', () => {
-        this.isOnline = true;
-        this.showOnlineAlert = true;
-        setTimeout(() => {
-          this.showOnlineAlert = false;
-        }, 3500);
-      });
+        dismiss() {
+            this.canInstall = false;
+            this.showIosGuide = false;
+            this.dismissed = true;
+            localStorage.setItem('duofin_pwa_dismissed_until', (Date.now() + 7 * 24 * 60 * 60 * 1000).toString());
+        },
+    }));
 
-      window.addEventListener('offline', () => {
-        this.isOnline = false;
-      });
-    }
-  }));
+    Alpine.data('pwaUpdateBanner', () => ({
+        updateAvailable: false,
+
+        init() {
+            if (waitingWorker) {
+                this.updateAvailable = true;
+            }
+
+            window.addEventListener('duofin:sw-update-ready', () => {
+                this.updateAvailable = true;
+            });
+        },
+
+        applyUpdate() {
+            if (waitingWorker) {
+                waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+                window.location.reload();
+            }
+        },
+    }));
+
+    Alpine.data('networkStatus', () => ({
+        isOnline: navigator.onLine,
+        showOnlineAlert: false,
+
+        init() {
+            window.addEventListener('online', () => {
+                this.isOnline = true;
+                this.showOnlineAlert = true;
+                setTimeout(() => {
+                    this.showOnlineAlert = false;
+                }, 3500);
+            });
+
+            window.addEventListener('offline', () => {
+                this.isOnline = false;
+            });
+        },
+    }));
 }

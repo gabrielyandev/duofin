@@ -15,6 +15,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-dvh font-sans antialiased fintech-canvas text-slate-900 selection:bg-cobalt-600 selection:text-white">
+        <x-app-splash />
         <div class="min-h-dvh grid grid-cols-1 lg:grid-cols-12">
             <!-- Left Cobalt Brand Panel (Desktop) -->
             <aside class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-cobalt-600 via-cobalt-700 to-slate-900 text-white p-12 flex-col justify-between relative overflow-hidden">

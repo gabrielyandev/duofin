@@ -1,7 +1,6 @@
 <!-- PWA & Mobile Meta Tags -->
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#F3F6FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,3 +12,14 @@
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+
+<!-- Cold-Launch Splash Gate (runs synchronously before first paint to prevent flash) -->
+<script>
+    (function () {
+        try {
+            if (!sessionStorage.getItem('duofin_launched')) {
+                document.documentElement.dataset.appSplash = 'pending';
+            }
+        } catch (e) {}
+    })();
+</script>

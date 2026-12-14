@@ -3,6 +3,8 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionImportController;
@@ -21,6 +23,12 @@ Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/politica-de-privacidade', 'privacy');
 Route::view('/delete-account', 'delete-account')->name('delete-account');
 Route::view('/exclusao-de-conta', 'delete-account');
+
+// Biometric Passkey Sign-In (Guest WebAuthn)
+Route::middleware('guest')->group(function () {
+    Route::post('/auth/passkey/options', [PasskeyController::class, 'authenticationOptions'])->name('passkeys.auth.options');
+    Route::post('/auth/passkey/verify', [PasskeyController::class, 'verify'])->name('passkeys.auth.verify');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard
@@ -59,6 +67,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Biometric Passkeys Management
+    Route::post('/profile/passkeys/options', [PasskeyController::class, 'registrationOptions'])->name('passkeys.register.options');
+    Route::post('/profile/passkeys', [PasskeyController::class, 'store'])->name('passkeys.store');
+    Route::delete('/profile/passkeys/{passkey}', [PasskeyController::class, 'destroy'])->name('passkeys.destroy');
+
+    // Notifications & Web Push Subscriptions
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/push/subscribe', [NotificationController::class, 'subscribe'])->name('push.subscribe');
+    Route::post('/push/unsubscribe', [NotificationController::class, 'unsubscribe'])->name('push.unsubscribe');
+    Route::post('/push/test', [NotificationController::class, 'sendTest'])->name('push.test');
 });
 
 require __DIR__.'/auth.php';

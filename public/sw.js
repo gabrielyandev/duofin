@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duofin-v5';
+const CACHE_NAME = 'duofin-v7';
 
 const PRECACHE_ASSETS = [
   '/offline.html',
@@ -39,14 +39,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Only handle GET requests and http/https schemes
   if (request.method !== 'GET') {
     return;
   }
 
   const url = new URL(request.url);
 
-  // Ignore non-http/https or chrome-extension schemes
   if (!url.protocol.startsWith('http')) {
     return;
   }
@@ -56,7 +54,6 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // If successful network response and not a redirect, update cache
           if (response && response.status === 200 && !response.redirected) {
             const responseClone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
@@ -64,12 +61,10 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          // If network failed, check cache for the requested URL
           const cachedResponse = await caches.match(request);
           if (cachedResponse) {
             return cachedResponse;
           }
-          // Otherwise, serve the dedicated offline page
           const offlinePage = await caches.match('/offline.html');
           return offlinePage || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
         })
@@ -111,6 +106,58 @@ self.addEventListener('fetch', (event) => {
   // 3. Default: Network with cache fallback
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
+  );
+});
+
+// Web Push Notification received
+self.addEventListener('push', (event) => {
+  let data = {
+    title: 'DuoFin',
+    body: 'Nova atualização no seu workspace financeiro.',
+    url: '/dashboard',
+    tag: 'duofin-general',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png'
+  };
+
+  if (event.data) {
+    try {
+      data = { ...data, ...event.data.json() };
+    } catch (e) {
+      data.body = event.data.text() || data.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: data.icon || '/icons/icon-192.png',
+      badge: data.badge || '/icons/icon-192.png',
+      tag: data.tag || 'duofin-general',
+      renotify: true,
+      data: { url: data.url || '/dashboard' }
+    })
+  );
+});
+
+// Notification click: focus existing DuoFin tab or open destination URL
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || '/dashboard';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });
 

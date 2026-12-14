@@ -193,72 +193,119 @@
 
         <!-- Statement Container -->
         <section class="fin-card overflow-hidden">
-            <!-- Mobile Card List -->
+            <!-- Mobile Card List (with 1:1 horizontal swipe quick actions) -->
             <div class="block lg:hidden divide-y divide-slate-100">
                 @forelse ($transactions as $tx)
                     @php
                         $methodLabel = $paymentLabels[$tx->payment_method] ?? $tx->payment_method;
                     @endphp
-                    <div class="p-4 space-y-2.5 hover:bg-slate-50/60 transition">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-xs font-bold text-slate-700 num shrink-0">{{ $tx->due_date->format('d/m/Y') }}</span>
-                                @if ($tx->category)
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold truncate" style="background-color: {{ $tx->category->color }}16; color: {{ $tx->category->color }}">
-                                        <x-category-icon :icon="$tx->category->icon" class="w-3 h-3 shrink-0" />
-                                        <span class="truncate">{{ $tx->category->name }}</span>
-                                    </span>
-                                @endif
-                            </div>
-
-                            <form method="POST" action="{{ route('transactions.update-status', $tx) }}" class="shrink-0">
+                    <div
+                        x-data="txSwipeCard"
+                        class="relative overflow-hidden bg-slate-100"
+                    >
+                        <!-- Revealed Swipe Actions Underneath -->
+                        <div class="absolute inset-y-0 right-0 flex items-stretch w-[148px]" aria-hidden="true">
+                            <form method="POST" action="{{ route('transactions.update-status', $tx) }}" class="flex-1 flex">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 rounded-xl text-[11px] font-bold active:scale-95 transition {{ $tx->isPaid() ? 'bg-mint-50 text-mint-700' : 'bg-amberfin-50 text-amberfin-700' }}">
-                                    @if ($tx->isPaid())
-                                        <x-lucide-check-circle-2 class="w-3.5 h-3.5 text-mint-600" />
-                                        <span>Pago</span>
-                                    @else
-                                        <x-lucide-clock class="w-3.5 h-3.5 text-amberfin-600" />
-                                        <span>Pendente</span>
-                                    @endif
+                                <button
+                                    type="submit"
+                                    class="flex-1 flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-white {{ $tx->isPaid() ? 'bg-amberfin-500' : 'bg-mint-600' }}"
+                                    aria-label="{{ $tx->isPaid() ? 'Marcar pendente' : 'Marcar pago' }}"
+                                >
+                                    <x-lucide-check-circle-2 class="w-4 h-4" />
+                                    <span>{{ $tx->isPaid() ? 'Pendente' : 'Pagar' }}</span>
                                 </button>
                             </form>
+                            <button
+                                type="button"
+                                @click="close(); openEditTx({{ json_encode($tx) }})"
+                                class="w-[50px] flex flex-col items-center justify-center gap-1 bg-cobalt-600 text-white text-[10px] font-bold"
+                                aria-label="Editar {{ $tx->description }}"
+                            >
+                                <x-lucide-pencil class="w-4 h-4" />
+                                <span>Editar</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="close(); confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')"
+                                class="w-[48px] flex flex-col items-center justify-center gap-1 bg-coral-600 text-white text-[10px] font-bold"
+                                aria-label="Excluir {{ $tx->description }}"
+                            >
+                                <x-lucide-trash-2 class="w-4 h-4" />
+                                <span>Apagar</span>
+                            </button>
                         </div>
 
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0 flex-1">
-                                <div class="text-sm font-bold text-slate-900 break-words">{{ $tx->description }}</div>
-                                <div class="flex items-center gap-2 mt-1 flex-wrap">
-                                    @if ($tx->isInstallment())
-                                        <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amberfin-100 text-amberfin-700">
-                                            Parcela {{ $tx->installment_number }}/{{ $tx->total_installments }}
+                        <!-- Swipeable Foreground Surface -->
+                        <div
+                            @touchstart.passive="onTouchStart($event)"
+                            @touchmove.passive="onTouchMove($event)"
+                            @touchend.passive="onTouchEnd()"
+                            @touchcancel.passive="onTouchEnd()"
+                            :style="`transform: translateX(${offsetX}px); transition: ${dragging ? 'none' : 'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)'};`"
+                            class="relative z-10 bg-white p-4 space-y-2.5 tx-swipe-surface"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-xs font-bold text-slate-700 num shrink-0">{{ $tx->due_date->format('d/m/Y') }}</span>
+                                    @if ($tx->category)
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold truncate" style="background-color: {{ $tx->category->color }}16; color: {{ $tx->category->color }}">
+                                            <x-category-icon :icon="$tx->category->icon" class="w-3 h-3 shrink-0" />
+                                            <span class="truncate">{{ $tx->category->name }}</span>
                                         </span>
                                     @endif
-                                    @if ($methodLabel)
-                                        <span class="text-[11px] text-slate-400 font-medium">{{ $methodLabel }}</span>
-                                    @endif
+                                </div>
+
+                                <form method="POST" action="{{ route('transactions.update-status', $tx) }}" class="shrink-0">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="min-h-[32px] inline-flex items-center gap-1.5 px-2.5 rounded-xl text-[11px] font-bold active:scale-95 transition {{ $tx->isPaid() ? 'bg-mint-50 text-mint-700' : 'bg-amberfin-50 text-amberfin-700' }}">
+                                        @if ($tx->isPaid())
+                                            <x-lucide-check-circle-2 class="w-3.5 h-3.5 text-mint-600" />
+                                            <span>Pago</span>
+                                        @else
+                                            <x-lucide-clock class="w-3.5 h-3.5 text-amberfin-600" />
+                                            <span>Pendente</span>
+                                        @endif
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-sm font-bold text-slate-900 break-words">{{ $tx->description }}</div>
+                                    <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                        @if ($tx->isInstallment())
+                                            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amberfin-100 text-amberfin-700">
+                                                Parcela {{ $tx->installment_number }}/{{ $tx->total_installments }}
+                                            </span>
+                                        @endif
+                                        @if ($methodLabel)
+                                            <span class="text-[11px] text-slate-400 font-medium">{{ $methodLabel }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="text-sm font-extrabold shrink-0 num whitespace-nowrap {{ $tx->isIncome() ? 'text-mint-600' : 'text-slate-900' }}" :class="privacyMode ? 'blur-sm select-none' : ''">
+                                    {{ $tx->isIncome() ? '+' : '-' }} {{ $tx->formatted_amount }}
                                 </div>
                             </div>
-                            <div class="text-sm font-extrabold shrink-0 num whitespace-nowrap {{ $tx->isIncome() ? 'text-mint-600' : 'text-slate-900' }}" :class="privacyMode ? 'blur-sm select-none' : ''">
-                                {{ $tx->isIncome() ? '+' : '-' }} {{ $tx->formatted_amount }}
-                            </div>
-                        </div>
 
-                        <div class="flex items-center justify-between pt-2 text-[11px] text-slate-500 border-t border-slate-100">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="font-semibold text-slate-700 truncate">{{ $tx->account?->name ?? 'Conta' }}</span>
-                                <span class="text-slate-300">&bull;</span>
-                                <span class="truncate">{{ $tx->user?->name }}</span>
-                            </div>
+                            <div class="flex items-center justify-between pt-2 text-[11px] text-slate-500 border-t border-slate-100">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="font-semibold text-slate-700 truncate">{{ $tx->account?->name ?? 'Conta' }}</span>
+                                    <span class="text-slate-300">&bull;</span>
+                                    <span class="truncate">{{ $tx->user?->name }}</span>
+                                </div>
 
-                            <div class="flex items-center gap-1 shrink-0 -mr-1.5">
-                                <button type="button" @click="openEditTx({{ json_encode($tx) }})" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 active:scale-95 transition" title="Editar" aria-label="Editar {{ $tx->description }}">
-                                    <x-lucide-pencil class="w-4 h-4" />
-                                </button>
-                                <button type="button" @click="confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 active:scale-95 transition" title="Excluir" aria-label="Excluir {{ $tx->description }}">
-                                    <x-lucide-trash-2 class="w-4 h-4" />
-                                </button>
+                                <div class="flex items-center gap-1 shrink-0 -mr-1.5">
+                                    <button type="button" @click="openEditTx({{ json_encode($tx) }})" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 active:scale-95 transition" title="Editar" aria-label="Editar {{ $tx->description }}">
+                                        <x-lucide-pencil class="w-4 h-4" />
+                                    </button>
+                                    <button type="button" @click="confirmDelete('{{ $tx->id }}', '{{ addslashes($tx->display_description) }}', {{ $tx->isInstallment() ? 'true' : 'false' }}, '{{ route('transactions.destroy', $tx) }}')" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-coral-600 rounded-xl hover:bg-coral-50 active:scale-95 transition" title="Excluir" aria-label="Excluir {{ $tx->description }}">
+                                        <x-lucide-trash-2 class="w-4 h-4" />
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

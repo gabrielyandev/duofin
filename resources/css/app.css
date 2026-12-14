@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 160ms;
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 @layer base {
     :root {
         --bg-canvas: #F4F5F7;
@@ -9,6 +19,8 @@
         --glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.80) 100%);
         --glass-border: rgba(255, 255, 255, 0.90);
         --glass-outline: rgba(15, 23, 42, 0.08);
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
         --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
     }
 
@@ -150,13 +162,43 @@
             0 0 0 1px rgba(15, 23, 42, 0.06);
     }
 
-    /* iOS Sheet drag handle & safe area */
+    /* iOS Sheet drag handle, scroll containment & safe area */
+    html.modal-open {
+        overflow: hidden;
+    }
+
     .ios-sheet {
         padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+        overscroll-behavior: contain;
     }
 
     .ios-sheet-handle {
         @apply w-10 h-1 rounded-full bg-slate-300/90 mx-auto mb-4 sm:hidden;
+        touch-action: none;
+    }
+
+    .tx-swipe-surface {
+        touch-action: pan-y;
+    }
+
+    .duofin-ptr-indicator {
+        position: fixed;
+        top: max(0.75rem, env(safe-area-inset-top, 0px));
+        left: 50%;
+        z-index: 35;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 9999px;
+        opacity: 0;
+        transform: translate(-50%, -16px);
+        pointer-events: none;
+        transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .duofin-ptr-indicator.is-refreshing [data-ptr-spinner] {
+        animation: duofin-spin 650ms linear infinite;
     }
 
     /* Typography & Inputs — guaranteed single custom chevron on selects (zero double arrows) */
@@ -202,6 +244,173 @@
     .num {
         font-variant-numeric: tabular-nums;
     }
+
+    /* =========================================================================
+       Cold-Launch Splash, Top Progress Rail, Skeleton Shimmer & Page Motion
+       (Compositor-only: transform + opacity)
+       ========================================================================= */
+    .duofin-top-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        z-index: 90;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 150ms var(--ease-out);
+    }
+
+    .duofin-top-progress.is-active {
+        opacity: 1;
+    }
+
+    .duofin-top-progress-bar {
+        width: 100%;
+        height: 100%;
+        transform-origin: left center;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, #3B82F6 0%, #2563EB 60%, #1D4ED8 100%);
+        transition: transform 240ms var(--ease-out);
+    }
+
+    .duofin-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: env(safe-area-inset-top, 0px) 1.5rem env(safe-area-inset-bottom, 0px);
+        background-color: var(--bg-canvas);
+        opacity: 1;
+        transform: scale(1);
+        transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    html[data-app-splash="pending"] .duofin-splash,
+    html[data-app-splash="leaving"] .duofin-splash {
+        display: flex;
+    }
+
+    html[data-app-splash="leaving"] .duofin-splash {
+        opacity: 0;
+        transform: scale(1.02);
+        pointer-events: none;
+    }
+
+    .duofin-splash-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        animation: duofin-splash-in 260ms var(--ease-out) both;
+    }
+
+    .duofin-splash-bar {
+        transform-origin: left center;
+        animation: duofin-splash-progress 900ms var(--ease-out) forwards;
+    }
+
+    .duofin-skeleton-enter {
+        animation: duofin-fade-in 150ms var(--ease-out) both;
+    }
+
+    html:not([data-app-splash="pending"]) .page-enter {
+        animation: duofin-page-enter 200ms var(--ease-out) backwards;
+    }
+
+    .sk-shimmer {
+        position: relative;
+        overflow: hidden;
+        background-color: #E5E9F0;
+    }
+
+    .sk-shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.62) 50%,
+            rgba(255, 255, 255, 0) 100%
+        );
+        animation: duofin-shimmer 1.15s linear infinite;
+    }
+
+    button.is-loading {
+        position: relative;
+        opacity: 0.85;
+        cursor: wait;
+    }
+
+    button.is-loading::before {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        flex-shrink: 0;
+        animation: duofin-spin 650ms linear infinite;
+    }
+}
+
+@keyframes duofin-splash-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes duofin-splash-progress {
+    0% {
+        transform: scaleX(0.08);
+    }
+    55% {
+        transform: scaleX(0.76);
+    }
+    100% {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes duofin-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes duofin-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes duofin-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes duofin-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Reduced transparency & motion accessibility (Apple HIG) */
@@ -216,8 +425,25 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+    .duofin-splash-inner,
+    html:not([data-app-splash="pending"]) .page-enter,
+    .duofin-skeleton-enter {
+        animation-name: duofin-fade-in;
+        animation-duration: 140ms;
+    }
+
+    html[data-app-splash="leaving"] .duofin-splash {
+        transform: none;
+        transition: opacity 150ms ease;
+    }
+
+    .sk-shimmer::after {
+        animation: none;
+        display: none;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 80ms;
     }
 }

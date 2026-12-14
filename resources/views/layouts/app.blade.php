@@ -31,12 +31,24 @@
                 if (window.haptic) window.haptic('light');
             }
         }"
+        x-effect="document.documentElement.classList.toggle('modal-open', inviteModalOpen || createTxModalOpen)"
         @keydown.escape.window="inviteModalOpen = false; createTxModalOpen = false; userMenuOpen = false"
+        @duofin:close-sheets.window="inviteModalOpen = false; createTxModalOpen = false"
     >
+        <!-- Cold-Launch App Splash & Global Navigation Progress Rail -->
+        <x-app-splash />
+
+        <!-- Subtle Pull-to-Refresh Pill Indicator -->
+        <div id="duofin-ptr-indicator" class="duofin-ptr-indicator liquid-glass-bar" aria-hidden="true">
+            <x-lucide-refresh-cw data-ptr-spinner class="w-3.5 h-3.5 text-cobalt-600 shrink-0" />
+            <span data-ptr-label class="text-[11px] font-bold text-slate-700 whitespace-nowrap">Puxe para atualizar</span>
+        </div>
+
         @php
             $currentWorkspace = Auth::user()->currentWorkspace;
             $workspaceMembers = $currentWorkspace ? $currentWorkspace->users()->get() : collect();
             $isOwner = Auth::user()->isOwnerOfCurrentWorkspace();
+            $unreadNotificationsCount = Auth::user()->appNotifications()->whereNull('read_at')->count();
         @endphp
 
         <!-- Apple Scroll Edge Effect (Top soft atmospheric scrim behind floating bar) -->
@@ -98,6 +110,108 @@
                         <x-lucide-eye x-show="!privacyMode" class="w-5 h-5 sm:w-[18px] sm:h-[18px]" />
                         <x-lucide-eye-off x-show="privacyMode" class="w-5 h-5 sm:w-[18px] sm:h-[18px] text-cobalt-600" style="display: none;" />
                     </button>
+
+                    <!-- Notification Center Bell (In-App + Web Push) -->
+                    <div class="relative" x-data="notificationCenter({{ $unreadNotificationsCount }})">
+                        <button
+                            type="button"
+                            @click="toggle()"
+                            class="relative w-11 h-11 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05] active:scale-95 transition"
+                            title="Notificações"
+                            aria-label="Notificações"
+                        >
+                            <x-lucide-bell class="w-5 h-5 sm:w-[18px] sm:h-[18px]" />
+                            <span
+                                x-show="unreadCount > 0"
+                                x-cloak
+                                x-text="unreadCount > 9 ? '9+' : unreadCount"
+                                class="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-coral-600 text-white text-[10px] font-extrabold leading-4 text-center num shadow-xs"
+                            ></span>
+                        </button>
+
+                        <div
+                            x-show="open"
+                            @click.away="open = false"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            class="absolute right-0 mt-2.5 w-[310px] sm:w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-popover border border-slate-900/[0.08] overflow-hidden z-50 origin-top-right"
+                            style="display: none;"
+                        >
+                            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-slate-900">Notificações</span>
+                                <button
+                                    type="button"
+                                    x-show="unreadCount > 0"
+                                    @click="markAllRead()"
+                                    class="text-[11px] font-bold text-cobalt-600 hover:text-cobalt-700 transition"
+                                >
+                                    Marcar lidas
+                                </button>
+                            </div>
+
+                            <!-- 1-Tap Push Enable Bar -->
+                            <div x-show="pushSupported && !pushEnabled" class="px-4 py-2.5 bg-cobalt-50/70 border-b border-cobalt-100 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-cobalt-800">Receba alertas no celular</span>
+                                <button
+                                    type="button"
+                                    @click="enablePush()"
+                                    :disabled="pushBusy"
+                                    class="px-2.5 py-1 rounded-lg bg-cobalt-600 text-white text-[11px] font-bold hover:bg-cobalt-700 active:scale-95 transition shrink-0"
+                                    x-text="pushBusy ? 'Ativando...' : 'Ativar push'"
+                                ></button>
+                            </div>
+
+                            <div x-show="feedback" class="px-4 py-2 bg-slate-50 border-b border-slate-100 text-[11px] font-semibold text-slate-600" x-text="feedback"></div>
+
+                            <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                                <template x-if="loading && items.length === 0">
+                                    <div class="p-4 space-y-3">
+                                        <div class="sk-shimmer h-3.5 w-3/4 rounded-md"></div>
+                                        <div class="sk-shimmer h-3 w-full rounded-md"></div>
+                                        <div class="sk-shimmer h-3.5 w-2/3 rounded-md mt-4"></div>
+                                    </div>
+                                </template>
+
+                                <template x-if="!loading && items.length === 0">
+                                    <div class="px-4 py-8 text-center">
+                                        <p class="text-xs font-bold text-slate-700">Tudo tranquilo por aqui</p>
+                                        <p class="text-[11px] text-slate-400 mt-1">Avisaremos sobre lançamentos do parceiro e contas próximas.</p>
+                                    </div>
+                                </template>
+
+                                <template x-for="item in items" :key="item.id">
+                                    <button
+                                        type="button"
+                                        @click="openNotification(item)"
+                                        class="w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-2.5"
+                                        :class="!item.read ? 'bg-cobalt-50/35' : ''"
+                                    >
+                                        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                                             :class="item.type === 'due_reminder' ? 'bg-amberfin-50 text-amberfin-600' : (item.type === 'partner_paid' ? 'bg-mint-50 text-mint-600' : 'bg-cobalt-50 text-cobalt-600')">
+                                            <x-lucide-bell class="w-4 h-4" />
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-bold text-slate-900 truncate" x-text="item.title"></span>
+                                                <span class="text-[10px] text-slate-400 shrink-0" x-text="item.time_ago"></span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-600 mt-0.5 leading-snug" x-text="item.body"></p>
+                                        </div>
+                                    </button>
+                                </template>
+                            </div>
+
+                            <div class="px-4 py-2.5 bg-slate-50/80 border-t border-slate-100 text-center">
+                                <a href="{{ route('profile.edit') }}" class="text-[11px] font-bold text-slate-600 hover:text-cobalt-600 transition">
+                                    Configurar alertas e biometria
+                                </a>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Quick Invite Icon (Mobile/Tablet — 44x44pt target) -->
                     <button
@@ -223,7 +337,10 @@
 
         <!-- Main Page Content (Generous bottom clearance for Floating Liquid Glass Dock + Scroll Edge) -->
         <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-36 sm:pb-36">
-            {{ $slot }}
+            <div id="duofin-page-content" class="page-enter">
+                {{ $slot }}
+            </div>
+            <x-nav-skeleton />
         </main>
 
         <!-- Quiet Footer Credit -->
@@ -244,55 +361,60 @@
         >
             <div class="flex items-center justify-center gap-2.5 sm:gap-3 max-w-xl mx-auto">
                 <!-- Liquid Glass Capsule Bar (44x44pt minimum targets + active expanding label on mobile) -->
-                <div class="liquid-glass rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 pointer-events-auto">
+                <div class="liquid-glass rounded-full p-1.5 flex items-center gap-0.5 sm:gap-1 pointer-events-auto" data-nav-dock>
                     <a
                         href="{{ route('dashboard') }}"
-                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all duration-200 active:scale-95 {{ request()->routeIs('dashboard') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
+                        data-nav-key="dashboard"
+                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors duration-200 active:scale-95 {{ request()->routeIs('dashboard') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
                         title="Início"
                         aria-label="Início"
                     >
                         <x-lucide-layout-grid class="w-[19px] h-[19px] shrink-0" />
-                        <span class="{{ request()->routeIs('dashboard') ? 'inline' : 'hidden sm:inline' }}">Início</span>
+                        <span data-nav-label class="{{ request()->routeIs('dashboard') ? 'inline' : 'hidden sm:inline' }}">Início</span>
                     </a>
 
                     <a
                         href="{{ route('transactions.index') }}"
-                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all duration-200 active:scale-95 {{ request()->routeIs('transactions.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
+                        data-nav-key="transactions"
+                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors duration-200 active:scale-95 {{ request()->routeIs('transactions.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
                         title="Extrato"
                         aria-label="Extrato"
                     >
                         <x-lucide-arrow-left-right class="w-[19px] h-[19px] shrink-0" />
-                        <span class="{{ request()->routeIs('transactions.*') ? 'inline' : 'hidden sm:inline' }}">Extrato</span>
+                        <span data-nav-label class="{{ request()->routeIs('transactions.*') ? 'inline' : 'hidden sm:inline' }}">Extrato</span>
                     </a>
 
                     <a
                         href="{{ route('accounts.index') }}"
-                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all duration-200 active:scale-95 {{ request()->routeIs('accounts.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
+                        data-nav-key="accounts"
+                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors duration-200 active:scale-95 {{ request()->routeIs('accounts.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
                         title="Contas"
                         aria-label="Contas"
                     >
                         <x-lucide-landmark class="w-[19px] h-[19px] shrink-0" />
-                        <span class="{{ request()->routeIs('accounts.*') ? 'inline' : 'hidden sm:inline' }}">Contas</span>
+                        <span data-nav-label class="{{ request()->routeIs('accounts.*') ? 'inline' : 'hidden sm:inline' }}">Contas</span>
                     </a>
 
                     <a
                         href="{{ route('categories.index') }}"
-                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all duration-200 active:scale-95 {{ request()->routeIs('categories.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
+                        data-nav-key="categories"
+                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors duration-200 active:scale-95 {{ request()->routeIs('categories.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
                         title="Categorias"
                         aria-label="Categorias"
                     >
                         <x-lucide-tag class="w-[19px] h-[19px] shrink-0" />
-                        <span class="{{ request()->routeIs('categories.*') ? 'inline' : 'hidden sm:inline' }}">Categorias</span>
+                        <span data-nav-label class="{{ request()->routeIs('categories.*') ? 'inline' : 'hidden sm:inline' }}">Categorias</span>
                     </a>
 
                     <a
                         href="{{ route('workspaces.settings') }}"
-                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all duration-200 active:scale-95 {{ request()->routeIs('workspaces.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
+                        data-nav-key="workspaces"
+                        class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors duration-200 active:scale-95 {{ request()->routeIs('workspaces.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
                         title="Casal"
                         aria-label="Casal"
                     >
                         <x-lucide-users-round class="w-[19px] h-[19px] shrink-0" />
-                        <span class="{{ request()->routeIs('workspaces.*') ? 'inline' : 'hidden sm:inline' }}">Casal</span>
+                        <span data-nav-label class="{{ request()->routeIs('workspaces.*') ? 'inline' : 'hidden sm:inline' }}">Casal</span>
                     </a>
                 </div>
 

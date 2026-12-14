@@ -13,6 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-dvh font-sans antialiased fintech-canvas text-slate-900 selection:bg-cobalt-600 selection:text-white">
+        <x-app-splash />
         <!-- Floating Liquid Glass Header -->
         <div class="sticky top-0 z-30 pt-3 px-3 sm:px-6 lg:px-8 pointer-events-none">
             <header class="max-w-6xl mx-auto liquid-glass-bar rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between pointer-events-auto">

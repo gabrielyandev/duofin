@@ -8,7 +8,9 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\InstallmentGroup;
 use App\Models\Transaction;
+use App\Services\CoupleNotificationService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -78,9 +80,25 @@ class TransactionController extends Controller
     /**
      * Store a newly created transaction in storage.
      */
-    public function store(CreateTransactionRequest $request, CreateTransactionAction $action): RedirectResponse
-    {
-        $action->execute($request->user(), $request->validated());
+    public function store(
+        CreateTransactionRequest $request,
+        CreateTransactionAction $action,
+        CoupleNotificationService $notifications
+    ): RedirectResponse {
+        $validated = $request->validated();
+        $created = $action->execute($request->user(), $validated);
+
+        if (! empty($created)) {
+            $isInstallment = ! empty($validated['is_installment']) && filter_var($validated['is_installment'], FILTER_VALIDATE_BOOLEAN);
+            $totalInstallments = count($created);
+
+            $notifications->notifyPartnerOnTransactionCreated(
+                $request->user(),
+                $created[0],
+                $isInstallment,
+                $totalInstallments
+            );
+        }
 
         return redirect()->back()->with('success', 'Transação cadastrada com sucesso.');
     }
@@ -125,8 +143,11 @@ class TransactionController extends Controller
     /**
      * Toggle the status between 'paid' and 'pending'.
      */
-    public function updateStatus(Request $request, Transaction $transaction): RedirectResponse
-    {
+    public function updateStatus(
+        Request $request,
+        Transaction $transaction,
+        CoupleNotificationService $notifications
+    ): RedirectResponse|JsonResponse {
         // Workspace check
         if ($transaction->workspace_id !== $request->user()->current_workspace_id) {
             abort(403);
@@ -143,6 +164,10 @@ class TransactionController extends Controller
         }
 
         $transaction->save();
+
+        if ($transaction->status === 'paid') {
+            $notifications->notifyPartnerOnTransactionPaid($request->user(), $transaction);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

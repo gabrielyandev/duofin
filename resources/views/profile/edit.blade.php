@@ -10,6 +10,14 @@
         </div>
 
         <div class="fin-card p-6 sm:p-8">
+            @include('profile.partials.passkeys-form')
+        </div>
+
+        <div class="fin-card p-6 sm:p-8">
+            @include('profile.partials.notifications-form')
+        </div>
+
+        <div class="fin-card p-6 sm:p-8">
             @include('profile.partials.update-password-form')
         </div>
 

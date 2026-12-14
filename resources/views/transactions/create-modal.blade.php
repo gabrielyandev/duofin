@@ -12,6 +12,7 @@
         type: 'expense',
         isInstallment: false,
         rawAmount: '',
+        formattedAmount: '',
         installments: 2,
         paymentMethod: 'pix',
         status: 'paid',
@@ -19,6 +20,13 @@
         categoryId: '',
         accountId: '',
         allCategories: @js($modalCategories),
+
+        handleAmountInput(event) {
+            const formatted = window.formatBankCurrency ? window.formatBankCurrency(event.target.value) : { display: event.target.value, numeric: event.target.value };
+            this.formattedAmount = formatted.display;
+            this.rawAmount = formatted.numeric;
+            event.target.value = formatted.display;
+        },
 
         get filteredCategories() {
             const matches = this.allCategories.filter(c => c.type === this.type);
@@ -160,6 +168,7 @@
                             name="description"
                             id="modal_description"
                             x-model="description"
+                            enterkeyhint="next"
                             required
                             placeholder="Ex: Mercado, Aluguel"
                             class="fin-input"
@@ -167,23 +176,24 @@
                     </div>
 
                     <div>
-                        <label for="modal_amount" class="fin-label block mb-1.5">
+                        <label for="modal_amount_display" class="fin-label block mb-1.5">
                             <span x-text="isInstallment ? 'Valor total da compra' : 'Valor'"></span>
                         </label>
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-bold text-xs">R$</span>
                             <input
-                                type="number"
-                                step="0.01"
-                                min="0.01"
-                                inputmode="decimal"
-                                name="amount"
-                                id="modal_amount"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                enterkeyhint="next"
+                                id="modal_amount_display"
+                                :value="formattedAmount"
+                                @input="handleAmountInput($event)"
                                 required
-                                x-model="rawAmount"
                                 placeholder="0,00"
-                                class="fin-input pl-10 font-extrabold num"
+                                class="fin-input pl-10 font-extrabold num text-base"
                             />
+                            <input type="hidden" name="amount" :value="rawAmount" />
                         </div>
                     </div>
                 </div>
