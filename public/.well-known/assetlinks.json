@@ -7,6 +7,9 @@
       "namespace": "android_app",
       "package_name": "br.com.gabrielyandev.duofin.twa",
       "sha256_cert_fingerprints": [
+        "0A:C2:56:41:99:98:8A:2B:0C:92:E1:38:EE:EA:86:9E:63:63:75:42:B9:CB:A3:E7:15:8F:7D:44:10:88:BE:F5",
+        "1F:A4:B6:B0:A8:8A:EF:F9:5E:CA:4D:AD:95:E6:29:06:BE:37:2E:C6:EC:97:72:6A:03:25:A1:9D:7D:F9:EB:FC",
+        "67:8B:9E:C9:21:FC:52:A2:6E:54:0A:77:E3:38:FE:28:F2:10:21:A5:27:D6:32:22:E0:6B:51:80:B7:5D:21:E7",
         "27:A7:86:C5:66:BF:D4:83:1E:78:82:C9:88:60:71:CB:DB:5D:C0:9E:29:9D:8C:AB:68:47:04:36:92:37:68:E3"
       ]
     }
