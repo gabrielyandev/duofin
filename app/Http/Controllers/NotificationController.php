@@ -138,6 +138,7 @@ class NotificationController extends Controller
     public function sendTest(Request $request): JsonResponse
     {
         $user = $request->user();
+        $subscriptionsCount = $user->pushSubscriptions()->count();
 
         $this->notifications->notifyUser(
             user: $user,
@@ -148,9 +149,14 @@ class NotificationController extends Controller
             workspaceId: $user->current_workspace_id
         );
 
+        $message = $subscriptionsCount > 0
+            ? "Notificação push enviada para {$subscriptionsCount} aparelho(s)."
+            : 'Alerta salvo no sininho. Toque em "Ativar alertas" para receber na barra do celular.';
+
         return response()->json([
             'ok' => true,
-            'message' => 'Notificação de teste enviada.',
+            'subscriptions_count' => $subscriptionsCount,
+            'message' => $message,
         ]);
     }
 }

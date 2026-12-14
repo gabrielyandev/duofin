@@ -41,8 +41,10 @@ if (
 
     window.addEventListener('load', () => {
         navigator.serviceWorker
-            .register('/sw.js')
+            .register('/sw.js?v=8', { updateViaCache: 'none' })
             .then((registration) => {
+                registration.update().catch(() => {});
+
                 if (registration.waiting) {
                     waitingWorker = registration.waiting;
                     window.dispatchEvent(new CustomEvent('duofin:sw-update-ready'));

@@ -32,6 +32,7 @@ async function subscribeBrowserPush(vapidPublicKey) {
     }
 
     const registration = await navigator.serviceWorker.ready;
+    await registration.update().catch(() => {});
     let subscription = await registration.pushManager.getSubscription();
 
     if (!subscription) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duofin-v7';
+const CACHE_NAME = 'duofin-v8';
 
 const PRECACHE_ASSETS = [
   '/offline.html',
@@ -134,6 +134,7 @@ self.addEventListener('push', (event) => {
       icon: data.icon || '/icons/icon-192.png',
       badge: data.badge || '/icons/icon-192.png',
       tag: data.tag || 'duofin-general',
+      vibrate: [100, 50, 100],
       renotify: true,
       data: { url: data.url || '/dashboard' }
     })

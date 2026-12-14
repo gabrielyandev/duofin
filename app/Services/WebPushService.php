@@ -88,7 +88,7 @@ class WebPushService
                     'Authorization' => sprintf('vapid t=%s, k=%s', $jwt, $keys['public_key']),
                     'Content-Encoding' => 'aes128gcm',
                     'TTL' => '86400',
-                    'Urgency' => 'normal',
+                    'Urgency' => 'high',
                 ])
                 ->withBody($encryptedBody, 'application/octet-stream')
                 ->post($subscription->endpoint);
@@ -99,7 +99,17 @@ class WebPushService
                 return false;
             }
 
-            return $response->successful();
+            if (! $response->successful()) {
+                Log::warning('Web Push rejected by push service', [
+                    'subscription_id' => $subscription->id,
+                    'status' => $response->status(),
+                    'body' => mb_substr($response->body(), 0, 300),
+                ]);
+
+                return false;
+            }
+
+            return true;
         } catch (\Throwable $e) {
             Log::warning('Web Push delivery failed', [
                 'subscription_id' => $subscription->id,
@@ -188,7 +198,7 @@ class WebPushService
             'aud' => $audience,
             'exp' => time() + 43200,
             'sub' => $subject,
-        ]));
+        ], JSON_UNESCAPED_SLASHES));
 
         $signingInput = $header.'.'.$claims;
         $derSignature = '';
