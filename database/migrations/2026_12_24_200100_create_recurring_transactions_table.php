@@ -11,6 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('recurring_transactions');
+
         Schema::create('recurring_transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
@@ -30,7 +32,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index(['workspace_id', 'is_active', 'next_run_date']);
+            $table->index(['workspace_id', 'is_active', 'next_run_date'], 'recurring_ws_active_next_idx');
         });
     }
 

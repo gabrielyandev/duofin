@@ -18,7 +18,7 @@ return new class extends Migration
                 ->constrained('recurring_transactions')
                 ->nullOnDelete();
 
-            $table->index(['recurring_transaction_id', 'due_date']);
+            $table->index(['recurring_transaction_id', 'due_date'], 'tx_recurring_due_idx');
         });
     }
 
@@ -28,7 +28,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            $table->dropIndex(['recurring_transaction_id', 'due_date']);
+            $table->dropIndex('tx_recurring_due_idx');
             $table->dropConstrainedForeignId('recurring_transaction_id');
         });
     }
