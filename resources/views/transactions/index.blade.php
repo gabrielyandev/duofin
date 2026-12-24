@@ -3,6 +3,7 @@
         $totalIncome = $transactions->where('type', 'income')->where('status', 'paid')->sum('amount');
         $totalExpense = $transactions->where('type', 'expense')->sum('amount');
         $periodBalance = $totalIncome - $totalExpense;
+        $isSoloStatement = Auth::user()?->currentWorkspace?->isSolo() ?? false;
         $paymentLabels = [
             'pix' => 'PIX',
             'credit_card' => 'Crédito',
@@ -64,12 +65,16 @@
         @keydown.escape.window="deleteModalOpen = false; editTxModalOpen = false"
     >
         <!-- Header (Inline iOS CTA on mobile & desktop) -->
-        <div class="flex items-end justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div class="min-w-0">
-                <p class="text-xs font-semibold text-slate-500">Extrato compartilhado</p>
+                <p class="text-xs font-semibold text-slate-500">{{ $isSoloStatement ? 'Extrato pessoal' : 'Extrato compartilhado' }}</p>
                 <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">Lançamentos</h1>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <a href="{{ route('recurring.index') }}" class="btn-secondary px-3 sm:px-3.5" title="Gerenciar compras recorrentes">
+                    <x-lucide-repeat class="w-4 h-4 text-cobalt-600" />
+                    <span>Recorrentes</span>
+                </a>
                 <a href="{{ route('transactions.import.create') }}" class="btn-secondary px-3 sm:px-3.5" title="Importar extrato OFX ou CSV">
                     <x-lucide-upload class="w-4 h-4 text-slate-500" />
                     <span class="hidden sm:inline">Importar OFX/CSV</span>
@@ -191,6 +196,28 @@
             </div>
         </form>
 
+        <!-- Mobile Swipe Affordance Hint (AAS design-ux Discoverability, dismissible) -->
+        @if ($transactions->count() > 0)
+            <div
+                x-data="{ seen: localStorage.getItem('duofin_swipe_hint_seen') === '1' }"
+                x-show="!seen"
+                class="lg:hidden px-3.5 py-2.5 rounded-2xl bg-cobalt-50/75 border border-cobalt-100 flex items-center justify-between gap-2 text-[11px] font-semibold text-cobalt-800"
+            >
+                <div class="flex items-center gap-2 min-w-0">
+                    <x-lucide-move-horizontal class="w-4 h-4 text-cobalt-600 shrink-0" />
+                    <span>Dica: deslize um lançamento para a esquerda para pagar, editar ou apagar.</span>
+                </div>
+                <button
+                    type="button"
+                    @click="seen = true; localStorage.setItem('duofin_swipe_hint_seen', '1')"
+                    class="p-1 text-cobalt-500 hover:text-cobalt-800 shrink-0"
+                    aria-label="Entendi"
+                >
+                    <x-lucide-x class="w-3.5 h-3.5" />
+                </button>
+            </div>
+        @endif
+
         <!-- Statement Container -->
         <section class="fin-card overflow-hidden">
             <!-- Mobile Card List (with 1:1 horizontal swipe quick actions) -->
@@ -280,6 +307,11 @@
                                             <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amberfin-100 text-amberfin-700">
                                                 Parcela {{ $tx->installment_number }}/{{ $tx->total_installments }}
                                             </span>
+                                        @elseif ($tx->isRecurring())
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cobalt-50 text-cobalt-700">
+                                                <x-lucide-repeat class="w-2.5 h-2.5" />
+                                                <span>Fixo</span>
+                                            </span>
                                         @endif
                                         @if ($methodLabel)
                                             <span class="text-[11px] text-slate-400 font-medium">{{ $methodLabel }}</span>
@@ -326,7 +358,9 @@
                             <th class="py-3.5 px-5">Descrição</th>
                             <th class="py-3.5 px-5">Categoria</th>
                             <th class="py-3.5 px-5">Conta</th>
-                            <th class="py-3.5 px-5">Responsável</th>
+                            @if (! $isSoloStatement)
+                                <th class="py-3.5 px-5">Responsável</th>
+                            @endif
                             <th class="py-3.5 px-5">Situação</th>
                             <th class="py-3.5 px-5 text-right">Valor</th>
                             <th class="py-3.5 px-5 text-right">Ações</th>
@@ -352,6 +386,11 @@
                                             <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amberfin-100 text-amberfin-700">
                                                 {{ $tx->installment_number }}/{{ $tx->total_installments }}
                                             </span>
+                                        @elseif ($tx->isRecurring())
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cobalt-50 text-cobalt-700">
+                                                <x-lucide-repeat class="w-2.5 h-2.5" />
+                                                <span>Fixo</span>
+                                            </span>
                                         @endif
                                     </div>
                                     @if ($methodLabel)
@@ -374,12 +413,14 @@
                                     {{ $tx->account?->name ?? '—' }}
                                 </td>
 
-                                <td class="py-3.5 px-5 whitespace-nowrap">
-                                    <div class="flex items-center gap-2">
-                                        <x-user-avatar :user="$tx->user" size="xs" tone="dark" />
-                                        <span class="text-slate-600 font-semibold">{{ $tx->user?->name }}</span>
-                                    </div>
-                                </td>
+                                @if (! $isSoloStatement)
+                                    <td class="py-3.5 px-5 whitespace-nowrap">
+                                        <div class="flex items-center gap-2">
+                                            <x-user-avatar :user="$tx->user" size="xs" tone="dark" />
+                                            <span class="text-slate-600 font-semibold">{{ $tx->user?->name }}</span>
+                                        </div>
+                                    </td>
+                                @endif
 
                                 <td class="py-3.5 px-5 whitespace-nowrap">
                                     <form method="POST" action="{{ route('transactions.update-status', $tx) }}">

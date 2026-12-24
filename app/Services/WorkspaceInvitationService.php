@@ -48,9 +48,16 @@ class WorkspaceInvitationService
             return $workspace;
         }
 
+        // Individual workspaces do not accept additional members
+        if ($workspace->isSolo()) {
+            throw ValidationException::withMessages([
+                'invite_code' => 'Este workspace está no modo individual e não aceita novos membros.',
+            ]);
+        }
+
         // Inviolable rule: strictly maximum 2 members per workspace
         $memberCount = $workspace->users()->count();
-        if ($memberCount >= 2) {
+        if ($memberCount >= $workspace->maxMembers()) {
             throw ValidationException::withMessages([
                 'invite_code' => 'Este workspace já atingiu a capacidade máxima de 2 membros vinculados.',
             ]);

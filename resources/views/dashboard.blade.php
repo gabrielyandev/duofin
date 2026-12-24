@@ -497,67 +497,136 @@
 
                 <!-- Equilíbrio do Casal -->
                 <div class="fin-card p-6">
-                    <div class="flex items-center justify-between gap-3 mb-4">
-                        <div>
-                            <h2 class="text-base font-extrabold text-slate-900">Equilíbrio do casal</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Proporção de despesas registradas por cada um</p>
-                        </div>
-                        <a href="{{ route('workspaces.settings') }}" class="min-h-[38px] px-2.5 -mr-2.5 rounded-xl text-xs font-bold text-cobalt-600 hover:text-cobalt-700 hover:bg-cobalt-50/70 inline-flex items-center gap-1 transition">
-                            <span>Detalhes</span>
-                            <x-lucide-chevron-right class="w-3.5 h-3.5" />
-                        </a>
-                    </div>
-
-                    @if (count($metrics['spending_by_member']) > 0)
-                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex gap-0.5">
-                            @foreach ($metrics['spending_by_member'] as $index => $memberData)
-                                <div
-                                    class="{{ $index === 0 ? 'bg-cobalt-600' : 'bg-teal-600' }} h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
-                                    style="width: {{ $memberData['percentage'] }}%"
-                                    title="{{ $memberData['name'] }}: {{ $memberData['percentage'] }}%"
-                                ></div>
-                            @endforeach
+                    @if (isset($workspace) && $workspace->isSolo())
+                        <!-- Solo Mode: Compromissos Fixos & Recorrentes -->
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Compromissos fixos & recorrentes</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Assinaturas e contas que repetem automaticamente</p>
+                            </div>
+                            <a href="{{ route('recurring.index') }}" class="min-h-[38px] px-2.5 -mr-2.5 rounded-xl text-xs font-bold text-cobalt-600 hover:text-cobalt-700 hover:bg-cobalt-50/70 inline-flex items-center gap-1 transition">
+                                <span>Gerenciar</span>
+                                <x-lucide-chevron-right class="w-3.5 h-3.5" />
+                            </a>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                            @foreach ($metrics['spending_by_member'] as $index => $memberData)
-                                <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <x-user-avatar
-                                            :avatar-url="$memberData['avatar_url'] ?? null"
-                                            :initials="$memberData['initials']"
-                                            :name="$memberData['name']"
-                                            size="lg"
-                                            :tone="$index === 0 ? 'cobalt' : 'teal'"
-                                        />
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100">
+                                <span class="text-[11px] font-bold text-slate-500">Fixos / mês</span>
+                                <div class="text-base font-extrabold text-coral-600 mt-1 num" :class="privacyMode ? 'blur-sm select-none' : ''">
+                                    {{ $recurringSummary['formatted_monthly_expenses'] ?? 'R$ 0,00' }}
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100">
+                                <span class="text-[11px] font-bold text-slate-500">Regras ativas</span>
+                                <div class="text-base font-extrabold text-slate-900 mt-1 num">
+                                    {{ $recurringSummary['active_count'] ?? 0 }}
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (($recurringSummary['items'] ?? collect())->count() > 0)
+                            <div class="divide-y divide-slate-100">
+                                @foreach ($recurringSummary['items'] as $rec)
+                                    <div class="py-2.5 flex items-center justify-between gap-3">
                                         <div class="min-w-0">
-                                            <div class="text-sm font-bold text-slate-900 truncate">{{ $memberData['name'] }}</div>
-                                            <div class="text-[11px] text-slate-400 font-medium">{{ $memberData['role'] === 'owner' ? 'Proprietário' : 'Parceiro(a)' }}</div>
+                                            <div class="text-xs font-bold text-slate-900 truncate">{{ $rec->description }}</div>
+                                            <div class="text-[11px] text-slate-400">
+                                                {{ $rec->frequency_label }} &bull; Próximo em {{ $rec->next_run_date?->format('d/m') }}
+                                            </div>
+                                        </div>
+                                        <div class="text-xs font-extrabold num whitespace-nowrap {{ $rec->type === 'income' ? 'text-mint-600' : 'text-slate-900' }}" :class="privacyMode ? 'blur-sm select-none' : ''">
+                                            {{ $rec->type === 'income' ? '+' : '-' }} {{ $rec->formatted_amount }}
                                         </div>
                                     </div>
-                                    <div class="text-right shrink-0 num">
-                                        <div class="text-sm font-extrabold text-slate-900 whitespace-nowrap" :class="privacyMode ? 'blur-sm select-none' : ''">{{ $memberData['formatted_total'] }}</div>
-                                        <div class="text-xs font-extrabold {{ $index === 0 ? 'text-cobalt-600' : 'text-teal-600' }}">{{ $memberData['percentage'] }}%</div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        @if (count($metrics['spending_by_member']) === 2)
-                            @php
-                                $m0 = $metrics['spending_by_member'][0];
-                                $m1 = $metrics['spending_by_member'][1];
-                                $diff = abs($m0['total'] - $m1['total']);
-                                $leader = $m0['total'] >= $m1['total'] ? explode(' ', trim($m0['name']))[0] : explode(' ', trim($m1['name']))[0];
-                            @endphp
-                            @if ($diff > 0)
-                                <p class="mt-3.5 text-xs text-slate-500">
-                                    <strong class="text-slate-800">{{ $leader }}</strong> lançou <span class="font-bold text-slate-900 num whitespace-nowrap" :class="privacyMode ? 'blur-sm select-none' : ''">R$ {{ number_format($diff, 2, ',', '.') }}</span> a mais em despesas neste mês.
-                                </p>
-                            @endif
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="py-5 text-center">
+                                <p class="text-xs text-slate-400">Nenhuma conta fixa cadastrada ainda.</p>
+                                <a href="{{ route('recurring.index') }}" class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-bold text-cobalt-600 hover:text-cobalt-700">
+                                    <x-lucide-repeat class="w-3.5 h-3.5" />
+                                    <span>Cadastrar compra recorrente</span>
+                                </a>
+                            </div>
                         @endif
                     @else
-                        <p class="py-6 text-center text-xs text-slate-400">Nenhuma informação de membros disponível.</p>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Equilíbrio do casal</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Proporção de despesas registradas por cada um</p>
+                            </div>
+                            <a href="{{ route('workspaces.settings') }}" class="min-h-[38px] px-2.5 -mr-2.5 rounded-xl text-xs font-bold text-cobalt-600 hover:text-cobalt-700 hover:bg-cobalt-50/70 inline-flex items-center gap-1 transition">
+                                <span>Detalhes</span>
+                                <x-lucide-chevron-right class="w-3.5 h-3.5" />
+                            </a>
+                        </div>
+
+                        @if (count($metrics['spending_by_member']) > 0)
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex gap-0.5">
+                                @foreach ($metrics['spending_by_member'] as $index => $memberData)
+                                    <div
+                                        class="{{ $index === 0 ? 'bg-cobalt-600' : 'bg-teal-600' }} h-full first:rounded-l-full last:rounded-r-full transition-all duration-500"
+                                        style="width: {{ $memberData['percentage'] }}%"
+                                        title="{{ $memberData['name'] }}: {{ $memberData['percentage'] }}%"
+                                    ></div>
+                                @endforeach
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                                @foreach ($metrics['spending_by_member'] as $index => $memberData)
+                                    <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <x-user-avatar
+                                                :avatar-url="$memberData['avatar_url'] ?? null"
+                                                :initials="$memberData['initials']"
+                                                :name="$memberData['name']"
+                                                size="lg"
+                                                :tone="$index === 0 ? 'cobalt' : 'teal'"
+                                            />
+                                            <div class="min-w-0">
+                                                <div class="text-sm font-bold text-slate-900 truncate">{{ $memberData['name'] }}</div>
+                                                <div class="text-[11px] text-slate-400 font-medium">{{ $memberData['role'] === 'owner' ? 'Proprietário' : 'Parceiro(a)' }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right shrink-0 num">
+                                            <div class="text-sm font-extrabold text-slate-900 whitespace-nowrap" :class="privacyMode ? 'blur-sm select-none' : ''">{{ $memberData['formatted_total'] }}</div>
+                                            <div class="text-xs font-extrabold {{ $index === 0 ? 'text-cobalt-600' : 'text-teal-600' }}">{{ $memberData['percentage'] }}%</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if (count($metrics['spending_by_member']) === 2)
+                                @php
+                                    $m0 = $metrics['spending_by_member'][0];
+                                    $m1 = $metrics['spending_by_member'][1];
+                                    $diff = abs($m0['total'] - $m1['total']);
+                                    $leader = $m0['total'] >= $m1['total'] ? explode(' ', trim($m0['name']))[0] : explode(' ', trim($m1['name']))[0];
+                                @endphp
+                                @if ($diff > 0)
+                                    <p class="mt-3.5 text-xs text-slate-500">
+                                        <strong class="text-slate-800">{{ $leader }}</strong> lançou <span class="font-bold text-slate-900 num whitespace-nowrap" :class="privacyMode ? 'blur-sm select-none' : ''">R$ {{ number_format($diff, 2, ',', '.') }}</span> a mais em despesas neste mês.
+                                    </p>
+                                @endif
+                            @endif
+                        @else
+                            <p class="py-6 text-center text-xs text-slate-400">Nenhuma informação de membros disponível.</p>
+                        @endif
+
+                        <!-- Compact Recurring Summary Strip -->
+                        <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 text-slate-600 min-w-0">
+                                <x-lucide-repeat class="w-4 h-4 text-cobalt-600 shrink-0" />
+                                <span class="truncate">
+                                    <strong class="text-slate-900">{{ $recurringSummary['active_count'] ?? 0 }}</strong> recorrentes ·
+                                    <strong class="text-slate-900 num" :class="privacyMode ? 'blur-sm select-none' : ''">{{ $recurringSummary['formatted_monthly_expenses'] ?? 'R$ 0,00' }}</strong>/mês
+                                </span>
+                            </div>
+                            <a href="{{ route('recurring.index') }}" class="font-bold text-cobalt-600 hover:text-cobalt-700 shrink-0 transition">
+                                Gerenciar
+                            </a>
+                        </div>
                     @endif
                 </div>
             </div>
@@ -601,6 +670,11 @@
                                             @if ($bill->isInstallment())
                                                 <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amberfin-50 text-amberfin-700 shrink-0">
                                                     {{ $bill->installment_number }}/{{ $bill->total_installments }}
+                                                </span>
+                                            @elseif ($bill->isRecurring())
+                                                <span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-cobalt-50 text-cobalt-700 shrink-0">
+                                                    <x-lucide-repeat class="w-2.5 h-2.5" />
+                                                    <span>Fixo</span>
                                                 </span>
                                             @endif
                                         </div>

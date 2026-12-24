@@ -48,6 +48,7 @@
             $currentWorkspace = Auth::user()->currentWorkspace;
             $workspaceMembers = $currentWorkspace ? $currentWorkspace->users()->get() : collect();
             $isOwner = Auth::user()->isOwnerOfCurrentWorkspace();
+            $isSoloWorkspace = $currentWorkspace ? $currentWorkspace->isSolo() : false;
             $unreadNotificationsCount = Auth::user()->appNotifications()->whereNull('read_at')->count();
         @endphp
 
@@ -66,38 +67,60 @@
 
                     <span class="hidden sm:block h-5 w-px bg-slate-900/10 shrink-0"></span>
 
-                    <button
-                        type="button"
-                        @click="inviteModalOpen = true"
-                        class="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900/[0.04] hover:bg-slate-900/[0.08] text-slate-700 transition min-w-0 max-w-[240px]"
-                        title="Gerenciar workspace e parceiro"
-                    >
-                        <x-lucide-wallet class="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span class="text-xs font-bold truncate">{{ $currentWorkspace->name ?? 'Meu Workspace' }}</span>
-                        <x-lucide-chevron-down class="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    </button>
+                    @if ($isSoloWorkspace)
+                        <a
+                            href="{{ route('workspaces.settings') }}"
+                            class="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900/[0.04] hover:bg-slate-900/[0.08] text-slate-700 transition min-w-0 max-w-[240px]"
+                            title="Configurações do espaço individual"
+                        >
+                            <x-lucide-user-round class="w-3.5 h-3.5 text-cobalt-600 shrink-0" />
+                            <span class="text-xs font-bold truncate">{{ $currentWorkspace->name ?? 'Finanças Pessoais' }}</span>
+                        </a>
+                    @else
+                        <button
+                            type="button"
+                            @click="inviteModalOpen = true"
+                            class="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900/[0.04] hover:bg-slate-900/[0.08] text-slate-700 transition min-w-0 max-w-[240px]"
+                            title="Gerenciar workspace e parceiro"
+                        >
+                            <x-lucide-wallet class="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            <span class="text-xs font-bold truncate">{{ $currentWorkspace->name ?? 'Meu Workspace' }}</span>
+                            <x-lucide-chevron-down class="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        </button>
+                    @endif
                 </div>
 
-                <!-- Right: Couple Avatars, Privacy Eye, Invite, Profile Menu -->
+                <!-- Right: Mode Badge / Couple Avatars, Privacy Eye, Notifications, Profile Menu -->
                 <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-                    <!-- Couple Avatars (clean spacing, zero initial clipping) -->
-                    <button
-                        type="button"
-                        @click="inviteModalOpen = true"
-                        class="hidden md:flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white border border-slate-900/[0.06] transition"
-                        title="Membros conectados"
-                    >
-                        <div class="flex items-center gap-1">
-                            @forelse ($workspaceMembers as $member)
-                                <x-user-avatar :user="$member" size="sm" :tone="$loop->first ? 'cobalt' : 'teal'" class="shadow-xs" />
-                            @empty
-                                <x-user-avatar :user="Auth::user()" size="sm" tone="cobalt" />
-                            @endforelse
-                        </div>
-                        <span class="text-xs font-bold text-slate-700">
-                            {{ $workspaceMembers->count() === 2 ? '2/2 conectados' : 'Convidar par' }}
-                        </span>
-                    </button>
+                    @if ($isSoloWorkspace)
+                        <a
+                            href="{{ route('recurring.index') }}"
+                            class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 hover:bg-white border border-slate-900/[0.06] text-xs font-bold text-slate-700 transition"
+                            title="Gerenciar compras e contas recorrentes"
+                        >
+                            <x-lucide-repeat class="w-3.5 h-3.5 text-cobalt-600" />
+                            <span>Recorrentes</span>
+                        </a>
+                    @else
+                        <!-- Couple Avatars (clean spacing, zero initial clipping) -->
+                        <button
+                            type="button"
+                            @click="inviteModalOpen = true"
+                            class="hidden md:flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white border border-slate-900/[0.06] transition"
+                            title="Membros conectados"
+                        >
+                            <div class="flex items-center gap-1">
+                                @forelse ($workspaceMembers as $member)
+                                    <x-user-avatar :user="$member" size="sm" :tone="$loop->first ? 'cobalt' : 'teal'" class="shadow-xs" />
+                                @empty
+                                    <x-user-avatar :user="Auth::user()" size="sm" tone="cobalt" />
+                                @endforelse
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">
+                                {{ $workspaceMembers->count() === 2 ? '2/2 conectados' : 'Convidar par' }}
+                            </span>
+                        </button>
+                    @endif
 
                     <!-- Mobills-Style Privacy Eye Toggle (44x44pt Apple HIG target) -->
                     <button
@@ -213,16 +236,18 @@
                         </div>
                     </div>
 
-                    <!-- Quick Invite Icon (Mobile/Tablet — 44x44pt target) -->
-                    <button
-                        type="button"
-                        @click="inviteModalOpen = true"
-                        class="md:hidden w-11 h-11 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05] active:scale-95 transition"
-                        title="Conectar parceiro"
-                        aria-label="Conectar parceiro"
-                    >
-                        <x-lucide-users class="w-5 h-5" />
-                    </button>
+                    @if (! $isSoloWorkspace)
+                        <!-- Quick Invite Icon (Mobile/Tablet — 44x44pt target) -->
+                        <button
+                            type="button"
+                            @click="inviteModalOpen = true"
+                            class="md:hidden w-11 h-11 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05] active:scale-95 transition"
+                            title="Conectar parceiro"
+                            aria-label="Conectar parceiro"
+                        >
+                            <x-lucide-users class="w-5 h-5" />
+                        </button>
+                    @endif
 
                     <!-- User Profile Dropdown (perfect symmetrical circle on mobile, pill on sm+) -->
                     <div class="relative">
@@ -262,14 +287,25 @@
                                     <x-lucide-user-round class="w-4 h-4 text-slate-400" />
                                     <span>Meu Perfil</span>
                                 </a>
-                                <a href="{{ route('workspaces.settings') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
-                                    <x-lucide-users-round class="w-4 h-4 text-slate-400" />
-                                    <span>Workspace & Casal</span>
+                                <a href="{{ route('recurring.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
+                                    <x-lucide-repeat class="w-4 h-4 text-slate-400" />
+                                    <span>Recorrentes & Fixos</span>
                                 </a>
-                                <button type="button" @click="userMenuOpen = false; inviteModalOpen = true" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-cobalt-600 hover:bg-cobalt-50 transition">
-                                    <x-lucide-link-2 class="w-4 h-4" />
-                                    <span>Código de Convite</span>
-                                </button>
+                                <a href="{{ route('workspaces.settings') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition">
+                                    @if ($isSoloWorkspace)
+                                        <x-lucide-sliders-horizontal class="w-4 h-4 text-slate-400" />
+                                        <span>Meu Espaço & Modo</span>
+                                    @else
+                                        <x-lucide-users-round class="w-4 h-4 text-slate-400" />
+                                        <span>Workspace & Casal</span>
+                                    @endif
+                                </a>
+                                @if (! $isSoloWorkspace)
+                                    <button type="button" @click="userMenuOpen = false; inviteModalOpen = true" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-cobalt-600 hover:bg-cobalt-50 transition">
+                                        <x-lucide-link-2 class="w-4 h-4" />
+                                        <span>Código de Convite</span>
+                                    </button>
+                                @endif
                             </div>
 
                             <div class="pt-1.5 border-t border-slate-100">
@@ -410,11 +446,16 @@
                         href="{{ route('workspaces.settings') }}"
                         data-nav-key="workspaces"
                         class="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors duration-200 active:scale-95 {{ request()->routeIs('workspaces.*') ? 'liquid-glass-pill-active text-cobalt-600 px-3.5 sm:px-4' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 px-2.5 sm:px-4' }}"
-                        title="Casal"
-                        aria-label="Casal"
+                        title="{{ $isSoloWorkspace ? 'Espaço' : 'Casal' }}"
+                        aria-label="{{ $isSoloWorkspace ? 'Espaço' : 'Casal' }}"
                     >
-                        <x-lucide-users-round class="w-[19px] h-[19px] shrink-0" />
-                        <span data-nav-label class="{{ request()->routeIs('workspaces.*') ? 'inline' : 'hidden sm:inline' }}">Casal</span>
+                        @if ($isSoloWorkspace)
+                            <x-lucide-sliders-horizontal class="w-[19px] h-[19px] shrink-0" />
+                            <span data-nav-label class="{{ request()->routeIs('workspaces.*') ? 'inline' : 'hidden sm:inline' }}">Espaço</span>
+                        @else
+                            <x-lucide-users-round class="w-[19px] h-[19px] shrink-0" />
+                            <span data-nav-label class="{{ request()->routeIs('workspaces.*') ? 'inline' : 'hidden sm:inline' }}">Casal</span>
+                        @endif
                     </a>
                 </div>
 

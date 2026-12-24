@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duofin-v8';
+const CACHE_NAME = 'duofin-v9';
 
 const PRECACHE_ASSETS = [
   '/offline.html',

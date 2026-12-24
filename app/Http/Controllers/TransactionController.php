@@ -9,10 +9,12 @@ use App\Models\Category;
 use App\Models\InstallmentGroup;
 use App\Models\Transaction;
 use App\Services\CoupleNotificationService;
+use App\Services\RecurringTransactionService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class TransactionController extends Controller
@@ -20,7 +22,7 @@ class TransactionController extends Controller
     /**
      * Display a listing of transactions with filters.
      */
-    public function index(Request $request): View
+    public function index(Request $request, RecurringTransactionService $recurringService): View
     {
         $workspace = $request->user()->currentWorkspace;
 
@@ -34,6 +36,10 @@ class TransactionController extends Controller
 
         $startDate = Carbon::create($year, $month, 1)->startOfMonth();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth();
+
+        if ($workspace) {
+            $recurringService->syncWorkspaceUntil($workspace, $endDate);
+        }
 
         $query = Transaction::with(['category', 'account', 'user'])
             ->whereBetween('due_date', [$startDate->toDateString(), $endDate->toDateString()]);
@@ -78,14 +84,33 @@ class TransactionController extends Controller
     }
 
     /**
-     * Store a newly created transaction in storage.
+     * Store a newly created transaction (single, installment, or recurring) with idempotency protection.
      */
     public function store(
         CreateTransactionRequest $request,
         CreateTransactionAction $action,
+        RecurringTransactionService $recurringService,
         CoupleNotificationService $notifications
     ): RedirectResponse {
         $validated = $request->validated();
+        $idempotencyKey = trim((string) ($validated['idempotency_key'] ?? ''));
+
+        if ($idempotencyKey !== '') {
+            $cacheKey = sprintf('tx_idem:%d:%s', $request->user()->id, sha1($idempotencyKey));
+            if (! Cache::add($cacheKey, true, now()->addSeconds(60))) {
+                return redirect()->back()->with('success', 'Lançamento já registrado.');
+            }
+        }
+
+        if (! empty($validated['is_recurring'])) {
+            $result = $recurringService->createAndGenerate($request->user(), $validated);
+            if (! empty($result['generated'])) {
+                $notifications->notifyPartnerOnTransactionCreated($request->user(), $result['generated'][0]);
+            }
+
+            return redirect()->back()->with('success', 'Lançamento recorrente cadastrado e agendado com sucesso.');
+        }
+
         $created = $action->execute($request->user(), $validated);
 
         if (! empty($created)) {

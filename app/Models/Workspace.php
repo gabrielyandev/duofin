@@ -19,7 +19,32 @@ class Workspace extends Model
     protected $fillable = [
         'name',
         'invite_code',
+        'mode',
     ];
+
+    /**
+     * Check whether this workspace is configured for individual (single-person) use.
+     */
+    public function isSolo(): bool
+    {
+        return ($this->mode ?? 'couple') === 'solo';
+    }
+
+    /**
+     * Check whether this workspace is configured for shared (couple) use.
+     */
+    public function isCouple(): bool
+    {
+        return ! $this->isSolo();
+    }
+
+    /**
+     * Maximum allowed members for this workspace mode.
+     */
+    public function maxMembers(): int
+    {
+        return $this->isSolo() ? 1 : 2;
+    }
 
     /**
      * Users associated with this workspace.
@@ -61,5 +86,13 @@ class Workspace extends Model
     public function installmentGroups(): HasMany
     {
         return $this->hasMany(InstallmentGroup::class);
+    }
+
+    /**
+     * Recurring transaction rules in this workspace.
+     */
+    public function recurringTransactions(): HasMany
+    {
+        return $this->hasMany(RecurringTransaction::class);
     }
 }

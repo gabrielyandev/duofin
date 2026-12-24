@@ -43,9 +43,12 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'workspace_mode' => ['nullable', 'in:solo,couple'],
         ]);
 
-        $user = DB::transaction(function () use ($request) {
+        $workspaceMode = $request->input('workspace_mode', 'couple');
+
+        $user = DB::transaction(function () use ($request, $workspaceMode) {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
@@ -57,6 +60,7 @@ class RegisteredUserController extends Controller
             $workspace = Workspace::create([
                 'name' => 'Finanças de '.$firstName,
                 'invite_code' => $this->invitationService->generateUniqueInviteCode(),
+                'mode' => $workspaceMode,
             ]);
 
             $workspace->users()->attach($user->id, ['role' => 'owner']);

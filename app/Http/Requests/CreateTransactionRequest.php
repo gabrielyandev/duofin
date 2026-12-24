@@ -34,11 +34,16 @@ class CreateTransactionRequest extends FormRequest
             $this->merge(['amount' => $amount]);
         }
 
-        if ($this->has('is_installment')) {
-            $this->merge([
-                'is_installment' => filter_var($this->is_installment, FILTER_VALIDATE_BOOLEAN),
-            ]);
-        }
+        $isRecurring = filter_var($this->input('is_recurring', false), FILTER_VALIDATE_BOOLEAN);
+        $isInstallment = $isRecurring
+            ? false
+            : filter_var($this->input('is_installment', false), FILTER_VALIDATE_BOOLEAN);
+
+        $this->merge([
+            'is_recurring' => $isRecurring,
+            'is_installment' => $isInstallment,
+            'auto_mark_paid' => filter_var($this->input('auto_mark_paid', false), FILTER_VALIDATE_BOOLEAN),
+        ]);
     }
 
     /**
@@ -60,6 +65,11 @@ class CreateTransactionRequest extends FormRequest
             'paid_at' => ['nullable', 'date'],
             'is_installment' => ['nullable', 'boolean'],
             'total_installments' => ['nullable', 'required_if:is_installment,true', 'integer', 'min:2', 'max:96'],
+            'is_recurring' => ['nullable', 'boolean'],
+            'frequency' => ['nullable', 'required_if:is_recurring,true', 'in:monthly,weekly,yearly'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:due_date'],
+            'auto_mark_paid' => ['nullable', 'boolean'],
+            'idempotency_key' => ['nullable', 'string', 'max:80'],
         ];
     }
 

@@ -1,6 +1,8 @@
 @php
-    $modalCategories = \App\Models\Category::orderBy('name')->get(['id', 'name', 'type']);
+    $modalCategories = \App\Models\Category::orderBy('name')->get(['id', 'name', 'type', 'color', 'icon']);
     $modalAccounts = \App\Models\Account::orderBy('name')->get();
+    $defaultAccountId = $modalAccounts->first()?->id ? (string) $modalAccounts->first()->id : '';
+    $isSoloModal = Auth::user()?->currentWorkspace?->isSolo() ?? false;
 @endphp
 
 <div
@@ -10,16 +12,43 @@
     x-cloak
     x-data="{
         type: 'expense',
-        isInstallment: false,
+        launchMode: 'single',
         rawAmount: '',
         formattedAmount: '',
         installments: 2,
+        frequency: 'monthly',
+        endDate: '',
+        autoMarkPaid: false,
         paymentMethod: 'pix',
         status: 'paid',
         description: '',
         categoryId: '',
-        accountId: '',
+        accountId: '{{ $defaultAccountId }}',
+        idempotencyKey: '',
         allCategories: @js($modalCategories),
+
+        init() {
+            this.regenerateIdempotencyKey();
+            this.$watch('createTxModalOpen', (isOpen) => {
+                if (isOpen) {
+                    this.regenerateIdempotencyKey();
+                }
+            });
+        },
+
+        regenerateIdempotencyKey() {
+            this.idempotencyKey = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                ? window.crypto.randomUUID()
+                : ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+        },
+
+        get isInstallment() {
+            return this.type === 'expense' && this.launchMode === 'installment';
+        },
+
+        get isRecurring() {
+            return this.launchMode === 'recurring';
+        },
 
         handleAmountInput(event) {
             const formatted = window.formatBankCurrency ? window.formatBankCurrency(event.target.value) : { display: event.target.value, numeric: event.target.value };
@@ -33,11 +62,24 @@
             return matches.length > 0 ? matches : this.allCategories;
         },
 
+        get quickCategories() {
+            return this.filteredCategories.slice(0, 5);
+        },
+
         setType(newType) {
             this.type = newType;
-            if (newType === 'income') this.isInstallment = false;
+            if (newType === 'income' && this.launchMode === 'installment') {
+                this.launchMode = 'single';
+            }
             if (this.categoryId && !this.filteredCategories.some(c => String(c.id) === String(this.categoryId))) {
                 this.categoryId = '';
+            }
+        },
+
+        setLaunchMode(newMode) {
+            this.launchMode = newMode;
+            if (newMode === 'installment') {
+                this.paymentMethod = 'credit_card';
             }
         },
 
@@ -96,7 +138,9 @@
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900" x-text="type === 'expense' ? 'Nova Despesa' : 'Nova Receita'"></h3>
-                        <p class="text-xs text-slate-500">Lançamento no orçamento do casal</p>
+                        <p class="text-xs text-slate-500">
+                            {{ $isSoloModal ? 'Lançamento nas suas finanças pessoais' : 'Lançamento no orçamento do casal' }}
+                        </p>
                     </div>
                 </div>
                 <button type="button" @click="createTxModalOpen = false" aria-label="Fechar" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition">
@@ -106,6 +150,7 @@
 
             <form method="POST" action="{{ route('transactions.store') }}" class="mt-5 space-y-4">
                 @csrf
+                <input type="hidden" name="idempotency_key" :value="idempotencyKey">
 
                 <!-- Type Segmented Control -->
                 <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
@@ -130,34 +175,46 @@
                     <input type="hidden" name="type" :value="type">
                 </div>
 
-                <!-- Expense Mode: À Vista vs Parcelado -->
-                <template x-if="type === 'expense'">
-                    <div class="flex items-center justify-between gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
-                        <div>
-                            <span class="text-xs font-bold text-slate-900 block">Forma de lançamento</span>
-                            <span class="text-[11px] text-slate-500" x-text="isInstallment ? 'Divide automaticamente nos meses futuros' : 'Lançamento único no mês'"></span>
-                        </div>
-                        <div class="inline-flex rounded-xl p-1 bg-slate-200/70 shrink-0">
-                            <button
-                                type="button"
-                                @click="isInstallment = false"
-                                :class="!isInstallment ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
-                                class="min-h-[34px] px-3 py-1 text-xs rounded-lg transition"
-                            >
-                                À vista
-                            </button>
-                            <button
-                                type="button"
-                                @click="isInstallment = true; paymentMethod = 'credit_card'"
-                                :class="isInstallment ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
-                                class="min-h-[34px] px-3 py-1 text-xs rounded-lg transition"
-                            >
-                                Parcelado
-                            </button>
-                        </div>
+                <!-- Launch Mode: À Vista | Parcelado | Recorrente -->
+                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-900">Forma de lançamento</span>
+                        <span
+                            class="text-[11px] text-slate-500 text-right"
+                            x-text="launchMode === 'installment' ? 'Divide nos meses futuros' : (launchMode === 'recurring' ? 'Repete automaticamente' : 'Lançamento único')"
+                        ></span>
                     </div>
-                </template>
+                    <div class="grid gap-1 p-1 bg-slate-200/70 rounded-xl" :class="type === 'expense' ? 'grid-cols-3' : 'grid-cols-2'">
+                        <button
+                            type="button"
+                            @click="setLaunchMode('single')"
+                            :class="launchMode === 'single' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
+                            class="min-h-[36px] px-2 py-1 text-xs rounded-lg transition"
+                        >
+                            À vista
+                        </button>
+                        <button
+                            type="button"
+                            x-show="type === 'expense'"
+                            @click="setLaunchMode('installment')"
+                            :class="launchMode === 'installment' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
+                            class="min-h-[36px] px-2 py-1 text-xs rounded-lg transition"
+                        >
+                            Parcelado
+                        </button>
+                        <button
+                            type="button"
+                            @click="setLaunchMode('recurring')"
+                            :class="launchMode === 'recurring' ? 'bg-white text-cobalt-700 shadow-xs font-bold' : 'text-slate-600 font-semibold'"
+                            class="min-h-[36px] px-2 py-1 text-xs rounded-lg transition inline-flex items-center justify-center gap-1"
+                        >
+                            <x-lucide-repeat class="w-3.5 h-3.5" />
+                            <span>Recorrente</span>
+                        </button>
+                    </div>
+                </div>
                 <input type="hidden" name="is_installment" :value="isInstallment ? '1' : '0'">
+                <input type="hidden" name="is_recurring" :value="isRecurring ? '1' : '0'">
 
                 <!-- Description & Amount -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -170,14 +227,14 @@
                             x-model="description"
                             enterkeyhint="next"
                             required
-                            placeholder="Ex: Mercado, Aluguel"
+                            :placeholder="isRecurring ? 'Ex: Aluguel, Netflix, Academia' : 'Ex: Mercado, Almoço'"
                             class="fin-input"
                         />
                     </div>
 
                     <div>
                         <label for="modal_amount_display" class="fin-label block mb-1.5">
-                            <span x-text="isInstallment ? 'Valor total da compra' : 'Valor'"></span>
+                            <span x-text="isInstallment ? 'Valor total da compra' : (isRecurring ? 'Valor por período' : 'Valor')"></span>
                         </label>
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-bold text-xs">R$</span>
@@ -200,7 +257,7 @@
 
                 <!-- Dynamic Installments -->
                 <div
-                    x-show="type === 'expense' && isInstallment"
+                    x-show="isInstallment"
                     x-transition
                     class="p-4 rounded-2xl bg-amberfin-50 border border-amberfin-200 space-y-3"
                 >
@@ -227,14 +284,62 @@
                     </div>
                 </div>
 
-                <!-- Category (Smart-filtered by type) & Account -->
+                <!-- Dynamic Recurring Schedule Options -->
+                <div
+                    x-show="isRecurring"
+                    x-transition
+                    class="p-4 rounded-2xl bg-cobalt-50/75 border border-cobalt-200/80 space-y-3"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="fin-label text-cobalt-700">Configuração da recorrência</span>
+                        <span class="text-[11px] font-bold text-cobalt-700">Automática</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="modal_frequency" class="block text-xs text-cobalt-800 font-semibold mb-1.5">Frequência</label>
+                            <select name="frequency" id="modal_frequency" x-model="frequency" class="fin-input bg-white">
+                                <option value="monthly">Mensal (todo mês)</option>
+                                <option value="weekly">Semanal (toda semana)</option>
+                                <option value="yearly">Anual (todo ano)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="modal_end_date" class="block text-xs text-cobalt-800 font-semibold mb-1.5">Encerrar em (opcional)</label>
+                            <input type="date" name="end_date" id="modal_end_date" x-model="endDate" class="fin-input bg-white" />
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
+                        <input type="checkbox" name="auto_mark_paid" value="1" x-model="autoMarkPaid" class="rounded border-cobalt-300 text-cobalt-600 focus:ring-cobalt-600" />
+                        <span class="text-xs font-semibold text-cobalt-900">Marcar próximos ciclos como pagos automaticamente</span>
+                    </label>
+                </div>
+
+                <!-- 1-Tap Quick Category Chips (AAS design-ux Efficiency) -->
+                <div x-show="quickCategories.length > 0" class="space-y-1.5">
+                    <span class="fin-label block">Acesso rápido · Categoria</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <template x-for="cat in quickCategories" :key="cat.id">
+                            <button
+                                type="button"
+                                @click="categoryId = String(cat.id)"
+                                :class="String(categoryId) === String(cat.id) ? 'bg-cobalt-600 text-white border-cobalt-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'"
+                                class="min-h-[34px] px-3 py-1 rounded-full border text-xs font-bold transition active:scale-95"
+                                x-text="cat.name"
+                            ></button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Category (Smart-filtered by type) & Account (Auto-defaulted) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     <div>
                         <label for="modal_category_id" class="fin-label block mb-1.5">Categoria</label>
                         <select name="category_id" id="modal_category_id" x-model="categoryId" required class="fin-input">
                             <option value="">Selecione...</option>
                             <template x-for="cat in filteredCategories" :key="cat.id">
-                                <option :value="cat.id" x-text="cat.name"></option>
+                                <option :value="String(cat.id)" x-text="cat.name"></option>
                             </template>
                         </select>
                     </div>
@@ -256,7 +361,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     <div>
                         <label for="modal_due_date" class="fin-label block mb-1.5">
-                            <span x-text="isInstallment ? 'Vencimento da 1ª parcela' : 'Data de vencimento'"></span>
+                            <span x-text="isInstallment ? 'Vencimento da 1ª parcela' : (isRecurring ? 'Primeira cobrança' : 'Data de vencimento')"></span>
                         </label>
                         <input type="date" name="due_date" id="modal_due_date" value="{{ date('Y-m-d') }}" required class="fin-input" />
                     </div>
@@ -274,7 +379,7 @@
 
                 <!-- Status -->
                 <div>
-                    <label class="fin-label block mb-1.5">Situação</label>
+                    <label class="fin-label block mb-1.5">Situação do primeiro lançamento</label>
                     <div class="grid grid-cols-2 gap-2.5">
                         <label
                             class="flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition"
@@ -303,7 +408,7 @@
                     <button type="button" @click="createTxModalOpen = false" class="btn-secondary">Cancelar</button>
                     <button type="submit" class="btn-primary px-5">
                         <x-lucide-check class="w-4 h-4" />
-                        <span>Salvar lançamento</span>
+                        <span x-text="isRecurring ? 'Salvar recorrência' : 'Salvar lançamento'"></span>
                     </button>
                 </div>
             </form>

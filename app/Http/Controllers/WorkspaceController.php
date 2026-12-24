@@ -85,19 +85,31 @@ class WorkspaceController extends Controller
     }
 
     /**
-     * Update workspace details.
+     * Update workspace details and usage mode (solo or couple).
      */
     public function update(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'mode' => ['nullable', 'in:solo,couple'],
         ]);
 
         $workspace = $request->user()->currentWorkspace;
+        $requestedMode = $validated['mode'] ?? $workspace->mode ?? 'couple';
+
+        if ($requestedMode === 'solo' && $workspace->users()->count() > 1) {
+            return redirect()->back()->withErrors([
+                'mode' => 'Não é possível ativar o modo individual enquanto houver 2 membros conectados neste workspace.',
+            ]);
+        }
+
         $workspace->update([
-            'name' => $request->input('name'),
+            'name' => $validated['name'],
+            'mode' => $requestedMode,
         ]);
 
-        return redirect()->back()->with('success', 'Configurações do workspace atualizadas.');
+        $modeLabel = $requestedMode === 'solo' ? 'Modo individual ativado.' : 'Configurações do workspace atualizadas.';
+
+        return redirect()->back()->with('success', $modeLabel);
     }
 }

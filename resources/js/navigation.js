@@ -12,7 +12,7 @@ function resolveSkeletonType(pathname) {
         return 'panel';
     }
 
-    if (pathname.startsWith('/transactions')) {
+    if (pathname.startsWith('/transactions') || pathname.startsWith('/recurring')) {
         return 'transactions';
     }
 
