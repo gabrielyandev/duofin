@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "DuoFin",
-    "slug": "duofin",
+    "slug": "duofin-app",
+    "owner": "gabrielyandevs-team",
     "scheme": "duofin",
     "version": "2.0.0",
     "orientation": "portrait",
@@ -71,7 +72,10 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "https://duofin.gabrielyandev.com.br/api/v1"
+      "apiUrl": "https://duofin.gabrielyandev.com.br/api/v1",
+      "eas": {
+        "projectId": "1f041f9d-26dd-4638-9984-2bf8c8a9ba20"
+      }
     }
   }
 }
