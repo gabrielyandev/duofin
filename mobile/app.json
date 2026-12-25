@@ -1,0 +1,77 @@
+{
+  "expo": {
+    "name": "DuoFin",
+    "slug": "duofin",
+    "scheme": "duofin",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4F5F7"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.gabrielyandev.duofin",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID para desbloquear suas finanças no DuoFin com segurança.",
+        "NSPhotoLibraryUsageDescription": "Escolha uma foto da galeria para o seu perfil no DuoFin.",
+        "NSCameraUsageDescription": "Tire uma foto para atualizar seu avatar no DuoFin."
+      }
+    },
+    "android": {
+      "package": "br.com.gabrielyandev.duofin.twa",
+      "versionCode": 10,
+      "adaptiveIcon": {
+        "backgroundColor": "#2563EB",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F4F5F7",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID para acessar o DuoFin com segurança."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#2563EB"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita acesso às fotos para escolher sua foto de perfil no DuoFin."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "https://duofin.gabrielyandev.com.br/api/v1"
+    }
+  }
+}
