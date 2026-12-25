@@ -33,12 +33,45 @@ class MobileApiV1Test extends TestCase
 
         $token = $reg->json('token');
 
-        // 2. Fetch dashboard with Sanctum Bearer token
+        // 2. Fetch dashboard with Sanctum Bearer token and enforce mobile JSON contract
         $dash = $this->withToken($token)->getJson('/api/v1/dashboard');
         $dash->assertOk()
             ->assertJsonPath('workspace.is_solo', true)
             ->assertJsonCount(1, 'accounts')
-            ->assertJsonCount(7, 'categories');
+            ->assertJsonCount(7, 'categories')
+            ->assertJsonStructure([
+                'year',
+                'month',
+                'workspace' => ['id', 'name', 'mode', 'is_solo', 'members'],
+                'metrics' => [
+                    'month_label',
+                    'account_balance',
+                    'formatted_account_balance',
+                    'month_income_paid',
+                    'formatted_month_income_paid',
+                    'month_expenses',
+                    'formatted_month_expenses',
+                    'month_net_balance',
+                    'formatted_month_net_balance',
+                    'spending_by_category',
+                    'spending_by_member' => [
+                        ['id', 'user_id', 'name', 'initials', 'avatar_url', 'role', 'total', 'formatted_total', 'percentage'],
+                    ],
+                    'upcoming_bills',
+                ],
+                'recurring_summary' => [
+                    'active_count',
+                    'formatted_monthly_expenses',
+                    'formatted_monthly_income',
+                    'items',
+                ],
+                'accounts',
+                'categories',
+                'unread_notifications',
+            ]);
+
+        $this->assertIsArray($dash->json('metrics.spending_by_category'));
+        $this->assertIsArray($dash->json('metrics.upcoming_bills'));
 
         $accountId = $dash->json('accounts.0.id');
         $categoryId = collect($dash->json('categories'))->firstWhere('type', 'expense')['id'];
@@ -60,6 +93,18 @@ class MobileApiV1Test extends TestCase
 
         $create->assertCreated()
             ->assertJsonPath('recurring.description', 'Spotify Duo');
+
+        // 3b. Re-fetch dashboard and verify spending_by_category & upcoming_bills populated
+        $dashAfter = $this->withToken($token)->getJson('/api/v1/dashboard');
+        $dashAfter->assertOk()
+            ->assertJsonCount(1, 'metrics.spending_by_category')
+            ->assertJsonStructure([
+                'metrics' => [
+                    'spending_by_category' => [
+                        ['id', 'name', 'color', 'icon', 'total', 'percentage', 'formatted_total'],
+                    ],
+                ],
+            ]);
 
         // 4. List transactions and toggle status to paid
         $list = $this->withToken($token)->getJson('/api/v1/transactions');

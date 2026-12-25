@@ -110,7 +110,8 @@ export interface DashboardPayload {
   workspace: WorkspaceDto;
   metrics: {
     month_label: string;
-    account_balance: number;
+    account_balance?: number;
+    total_account_balance?: number;
     formatted_account_balance: string;
     month_income_paid: number;
     formatted_month_income_paid: string;
@@ -122,7 +123,8 @@ export interface DashboardPayload {
     formatted_month_expenses_pending: string;
     month_net_balance: number;
     formatted_month_net_balance: string;
-    spending_by_category: Array<{
+    spending_by_category?: Array<{
+      id?: number | string | null;
       name: string;
       color: string;
       icon: string;
@@ -130,8 +132,18 @@ export interface DashboardPayload {
       formatted_total: string;
       percentage: number;
     }>;
-    spending_by_member: Array<{
-      id: number;
+    category_expenses?: Array<{
+      id?: number | string | null;
+      name: string;
+      color: string;
+      icon: string;
+      total: number;
+      formatted_total: string;
+      percentage: number;
+    }>;
+    spending_by_member?: Array<{
+      id?: number;
+      user_id?: number;
       name: string;
       initials: string;
       avatar_url: string | null;
@@ -140,7 +152,7 @@ export interface DashboardPayload {
       formatted_total: string;
       percentage: number;
     }>;
-    upcoming_bills: TransactionDto[];
+    upcoming_bills?: TransactionDto[];
   };
   recurring_summary: {
     active_count: number;

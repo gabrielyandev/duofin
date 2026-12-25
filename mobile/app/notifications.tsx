@@ -29,11 +29,13 @@ export default function NotificationsScreen() {
     setRefreshing(true);
     try {
       const res = await apiRequest<{
-        notifications: NotificationDto[];
-        unread_count: number;
+        notifications?: NotificationDto[];
+        unread_count?: number;
       }>('/notifications');
-      setItems(res.notifications);
-      setUnreadNotifications(res.unread_count);
+      setItems(Array.isArray(res?.notifications) ? res.notifications : []);
+      setUnreadNotifications(res?.unread_count ?? 0);
+    } catch {
+      // Keep last known state if offline
     } finally {
       setRefreshing(false);
     }
@@ -44,10 +46,14 @@ export default function NotificationsScreen() {
   }, [load]);
 
   const markAllRead = async () => {
-    await apiRequest('/notifications/read-all', { method: 'POST' });
-    await Haptics.selectionAsync();
-    setUnreadNotifications(0);
-    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+    try {
+      await apiRequest('/notifications/read-all', { method: 'POST' });
+      await Haptics.selectionAsync();
+      setUnreadNotifications(0);
+      setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch {
+      // Ignore if offline
+    }
   };
 
   const handleEnablePush = async () => {

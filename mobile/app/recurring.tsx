@@ -34,15 +34,19 @@ export default function RecurringScreen() {
     setRefreshing(true);
     try {
       const res = await apiRequest<{
-        summary: {
+        summary?: {
           active_count: number;
           formatted_monthly_expenses: string;
           formatted_monthly_income: string;
         };
-        data: RecurringDto[];
+        data?: RecurringDto[];
       }>('/recurring');
-      setItems(res.data);
-      setSummary(res.summary);
+      setItems(Array.isArray(res?.data) ? res.data : []);
+      if (res?.summary) {
+        setSummary(res.summary);
+      }
+    } catch {
+      // Keep last known state if offline
     } finally {
       setRefreshing(false);
     }
@@ -72,9 +76,13 @@ export default function RecurringScreen() {
           text: 'Remover',
           style: 'destructive',
           onPress: async () => {
-            await apiRequest(`/recurring/${rule.id}`, { method: 'DELETE' });
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            bumpRefresh();
+            try {
+              await apiRequest(`/recurring/${rule.id}`, { method: 'DELETE' });
+              await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              bumpRefresh();
+            } catch (err) {
+              Alert.alert('Erro', err instanceof Error ? err.message : 'Falha ao remover regra.');
+            }
           },
         },
       ]

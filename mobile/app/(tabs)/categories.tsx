@@ -36,9 +36,12 @@ export default function CategoriesScreen() {
   const load = useCallback(async () => {
     setRefreshing(true);
     try {
-      const res = await apiRequest<{ data: CategoryDto[] }>('/categories');
-      setCategories(res.data);
-      setGlobalCategories(res.data);
+      const res = await apiRequest<{ data?: CategoryDto[] }>('/categories');
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setCategories(list);
+      setGlobalCategories(list);
+    } catch {
+      // Keep last known state if offline
     } finally {
       setRefreshing(false);
     }

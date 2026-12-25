@@ -1,0 +1,9 @@
+node_modules/
+.expo/
+dist/
+dist-check/
+*.aab
+*.apk
+credentials-backup.txt
+upload_certificate.pem
+.DS_Store

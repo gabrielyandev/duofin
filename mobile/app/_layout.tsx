@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BiometricLockScreen } from '../src/components/BiometricLockScreen';
 import { BrandMark } from '../src/components/BrandMark';
+import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { TransactionSheetModal } from '../src/components/TransactionSheetModal';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { colors } from '../src/theme';
@@ -69,10 +70,12 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <AuthProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </AuthProvider>
+        <ErrorBoundary>
+          <AuthProvider>
+            <StatusBar style="dark" />
+            <RootNavigator />
+          </AuthProvider>
+        </ErrorBoundary>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

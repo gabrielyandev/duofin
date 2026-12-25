@@ -54,6 +54,7 @@ export default function DashboardScreen() {
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadDashboard = useCallback(
     async (isPull = false) => {
@@ -64,16 +65,19 @@ export default function DashboardScreen() {
       }
 
       try {
+        setLoadError(null);
         const res = await apiRequest<DashboardPayload>(
           `/dashboard?year=${year}&month=${month}`
         );
         setData(res);
-        setAccounts(res.accounts);
-        setCategories(res.categories);
-        setUnreadNotifications(res.unread_notifications ?? 0);
+        setAccounts(Array.isArray(res?.accounts) ? res.accounts : []);
+        setCategories(Array.isArray(res?.categories) ? res.categories : []);
+        setUnreadNotifications(res?.unread_notifications ?? 0);
       } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Tente novamente.';
+        setLoadError(msg);
         if (isPull) {
-          Alert.alert('Erro ao atualizar', err instanceof Error ? err.message : 'Tente novamente.');
+          Alert.alert('Erro ao atualizar', msg);
         }
       } finally {
         setLoading(false);
@@ -106,6 +110,22 @@ export default function DashboardScreen() {
 
   const isSolo = (data?.workspace ?? workspace)?.is_solo ?? false;
   const hide = (val: string) => (privacyMode ? 'R$ •••••' : val);
+
+  const dashboardAccounts = Array.isArray(data?.accounts) ? data.accounts : [];
+  const spendingByCategory = Array.isArray(data?.metrics?.spending_by_category)
+    ? data.metrics.spending_by_category
+    : Array.isArray(data?.metrics?.category_expenses)
+      ? data.metrics.category_expenses
+      : [];
+  const spendingByMember = Array.isArray(data?.metrics?.spending_by_member)
+    ? data.metrics.spending_by_member
+    : [];
+  const upcomingBills = Array.isArray(data?.metrics?.upcoming_bills)
+    ? data.metrics.upcoming_bills
+    : [];
+  const recurringItems = Array.isArray(data?.recurring_summary?.items)
+    ? data.recurring_summary.items
+    : [];
 
   return (
     <View style={styles.root}>
@@ -202,8 +222,20 @@ export default function DashboardScreen() {
               <Skeleton width="100%" height={140} borderRadius={16} style={{ marginTop: 14 }} />
             </View>
           </View>
+        ) : !data ? (
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Não foi possível carregar o resumo</Text>
+            <Text style={[styles.sectionSub, { marginTop: 6 }]}>
+              {loadError || 'Verifique sua conexão e tente novamente.'}
+            </Text>
+            <Pressable
+              onPress={() => void loadDashboard(false)}
+              style={[styles.payBtn, { alignSelf: 'flex-start', marginTop: 14, backgroundColor: colors.cobalt, paddingHorizontal: 14, paddingVertical: 9 }]}
+            >
+              <Text style={styles.payBtnText}>Tentar novamente</Text>
+            </Pressable>
+          </View>
         ) : (
-          data && (
             <>
               {/* Hero Balance Card */}
               <View style={styles.card}>
@@ -215,11 +247,11 @@ export default function DashboardScreen() {
                 </View>
 
                 <Text style={styles.heroBalance}>
-                  {hide(data.metrics.formatted_account_balance)}
+                  {hide(data.metrics?.formatted_account_balance ?? 'R$ 0,00')}
                 </Text>
                 <Text style={styles.heroSub}>
-                  Consolidado em {data.accounts.length}{' '}
-                  {data.accounts.length === 1 ? 'conta' : 'contas'}
+                  Consolidado em {dashboardAccounts.length}{' '}
+                  {dashboardAccounts.length === 1 ? 'conta' : 'contas'}
                 </Text>
 
                 <View style={styles.kpiGrid}>
@@ -229,7 +261,7 @@ export default function DashboardScreen() {
                       <Text style={styles.kpiLabel}>Receitas</Text>
                     </View>
                     <Text style={[styles.kpiValue, { color: colors.mint }]} numberOfLines={1}>
-                      {hide(data.metrics.formatted_month_income_paid)}
+                      {hide(data.metrics?.formatted_month_income_paid ?? 'R$ 0,00')}
                     </Text>
                   </View>
 
@@ -239,7 +271,7 @@ export default function DashboardScreen() {
                       <Text style={styles.kpiLabel}>Despesas</Text>
                     </View>
                     <Text style={[styles.kpiValue, { color: colors.coral }]} numberOfLines={1}>
-                      {hide(data.metrics.formatted_month_expenses)}
+                      {hide(data.metrics?.formatted_month_expenses ?? 'R$ 0,00')}
                     </Text>
                   </View>
                 </View>
@@ -254,11 +286,11 @@ export default function DashboardScreen() {
                       styles.netValue,
                       {
                         color:
-                          data.metrics.month_net_balance >= 0 ? colors.text : colors.coral,
+                          (data.metrics?.month_net_balance ?? 0) >= 0 ? colors.text : colors.coral,
                       },
                     ]}
                   >
-                    {hide(data.metrics.formatted_month_net_balance)}
+                    {hide(data.metrics?.formatted_month_net_balance ?? 'R$ 0,00')}
                   </Text>
                 </View>
               </View>
@@ -268,25 +300,25 @@ export default function DashboardScreen() {
                 <View style={styles.rowBetween}>
                   <View>
                     <Text style={styles.sectionTitle}>Despesas por categoria</Text>
-                    <Text style={styles.sectionSub}>{data.metrics.month_label}</Text>
+                    <Text style={styles.sectionSub}>{data.metrics?.month_label ?? ''}</Text>
                   </View>
                   <Pressable onPress={() => router.push('/(tabs)/categories')}>
                     <Text style={styles.linkText}>Categorias ›</Text>
                   </Pressable>
                 </View>
 
-                {data.metrics.spending_by_category.length > 0 ? (
+                {spendingByCategory.length > 0 ? (
                   <View style={styles.donutBlock}>
                     <CategoryDonut
-                      segments={data.metrics.spending_by_category}
+                      segments={spendingByCategory}
                       centerLabel="Total"
-                      centerValue={data.metrics.formatted_month_expenses}
+                      centerValue={data.metrics?.formatted_month_expenses ?? 'R$ 0,00'}
                       privacyMode={privacyMode}
                     />
                     <View style={styles.legendList}>
-                      {data.metrics.spending_by_category.slice(0, 5).map((cat) => (
-                        <View key={cat.name} style={styles.legendRow}>
-                          <View style={[styles.legendSwatch, { backgroundColor: cat.color }]} />
+                      {spendingByCategory.slice(0, 5).map((cat, idx) => (
+                        <View key={`${cat.name}-${idx}`} style={styles.legendRow}>
+                          <View style={[styles.legendSwatch, { backgroundColor: cat.color || colors.cobalt }]} />
                           <Text style={styles.legendName} numberOfLines={1}>
                             {cat.name}
                           </Text>
@@ -317,16 +349,16 @@ export default function DashboardScreen() {
                     <View style={styles.kpiTile}>
                       <Text style={styles.kpiLabel}>Fixos / mês</Text>
                       <Text style={[styles.kpiValue, { color: colors.coral }]}>
-                        {hide(data.recurring_summary.formatted_monthly_expenses)}
+                        {hide(data.recurring_summary?.formatted_monthly_expenses ?? 'R$ 0,00')}
                       </Text>
                     </View>
                     <View style={styles.kpiTile}>
                       <Text style={styles.kpiLabel}>Regras ativas</Text>
-                      <Text style={styles.kpiValue}>{data.recurring_summary.active_count}</Text>
+                      <Text style={styles.kpiValue}>{data.recurring_summary?.active_count ?? 0}</Text>
                     </View>
                   </View>
 
-                  {data.recurring_summary.items.slice(0, 3).map((rec) => (
+                  {recurringItems.slice(0, 3).map((rec) => (
                     <View key={rec.id} style={styles.listRow}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.rowTitle} numberOfLines={1}>
@@ -353,8 +385,8 @@ export default function DashboardScreen() {
                   </View>
 
                   <View style={{ gap: 10, marginTop: 12 }}>
-                    {data.metrics.spending_by_member.map((member, idx) => (
-                      <View key={member.id} style={styles.memberRow}>
+                    {spendingByMember.map((member, idx) => (
+                      <View key={member.id ?? member.user_id ?? idx} style={styles.memberRow}>
                         <UserAvatar
                           avatarUrl={member.avatar_url}
                           initials={member.initials}
@@ -391,8 +423,8 @@ export default function DashboardScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <Repeat size={15} color={colors.cobalt} />
                       <Text style={styles.recurringBarText}>
-                        {data.recurring_summary.active_count} recorrentes ·{' '}
-                        {hide(data.recurring_summary.formatted_monthly_expenses)}/mês
+                        {data.recurring_summary?.active_count ?? 0} recorrentes ·{' '}
+                        {hide(data.recurring_summary?.formatted_monthly_expenses ?? 'R$ 0,00')}/mês
                       </Text>
                     </View>
                     <Text style={styles.linkText}>Ver ›</Text>
@@ -409,14 +441,14 @@ export default function DashboardScreen() {
                   </View>
                   <View style={styles.countPill}>
                     <Text style={styles.countPillText}>
-                      {data.metrics.upcoming_bills.length} pend.
+                      {upcomingBills.length} pend.
                     </Text>
                   </View>
                 </View>
 
-                {data.metrics.upcoming_bills.length > 0 ? (
+                {upcomingBills.length > 0 ? (
                   <View style={{ marginTop: 10 }}>
-                    {data.metrics.upcoming_bills.map((bill) => (
+                    {upcomingBills.map((bill) => (
                       <View key={bill.id} style={styles.listRow}>
                         <View style={{ flex: 1, paddingRight: 10 }}>
                           <Text style={styles.rowTitle} numberOfLines={1}>
@@ -447,7 +479,6 @@ export default function DashboardScreen() {
                 )}
               </View>
             </>
-          )
         )}
       </ScrollView>
     </View>

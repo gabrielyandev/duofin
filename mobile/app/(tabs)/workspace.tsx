@@ -37,7 +37,8 @@ export default function WorkspaceScreen() {
     }
   }, [workspace]);
 
-  const hasTwoMembers = (workspace?.members.length ?? 0) > 1;
+  const members = Array.isArray(workspace?.members) ? workspace.members : [];
+  const hasTwoMembers = members.length > 1;
   const isSolo = workspace?.is_solo ?? false;
 
   const handleSave = async () => {
@@ -163,10 +164,10 @@ export default function WorkspaceScreen() {
         {/* Members */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>
-            {isSolo ? 'Titular' : `Membros (${workspace?.members.length ?? 1}/2)`}
+            {isSolo ? 'Titular' : `Membros (${members.length || 1}/2)`}
           </Text>
           <View style={{ gap: 10, marginTop: 10 }}>
-            {workspace?.members.map((m, i) => (
+            {members.map((m, i) => (
               <View key={m.id} style={styles.memberRow}>
                 <UserAvatar
                   avatarUrl={m.avatar_url}

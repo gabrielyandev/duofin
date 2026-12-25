@@ -39,12 +39,15 @@ export default function AccountsScreen() {
     setRefreshing(true);
     try {
       const res = await apiRequest<{
-        formatted_total_balance: string;
-        data: AccountDto[];
+        formatted_total_balance?: string;
+        data?: AccountDto[];
       }>('/accounts');
-      setAccounts(res.data);
-      setGlobalAccounts(res.data);
-      setTotalFormatted(res.formatted_total_balance);
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setAccounts(list);
+      setGlobalAccounts(list);
+      setTotalFormatted(res?.formatted_total_balance ?? 'R$ 0,00');
+    } catch {
+      // Keep last known state if offline
     } finally {
       setRefreshing(false);
     }
