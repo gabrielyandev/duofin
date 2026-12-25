@@ -9,7 +9,10 @@ use App\Models\Workspace;
 
 class CoupleNotificationService
 {
-    public function __construct(public WebPushService $webPush) {}
+    public function __construct(
+        public WebPushService $webPush,
+        public ExpoPushService $expoPush
+    ) {}
 
     /**
      * Create an in-app notification and deliver it via Web Push to all subscribed devices.
@@ -46,6 +49,15 @@ class CoupleNotificationService
                 'tag' => $dedupeKey ?? 'duofin-'.$notification->id,
                 'icon' => '/icons/icon-192.png',
                 'badge' => '/icons/icon-192.png',
+            ]);
+        }
+
+        $deviceTokens = $user->deviceTokens()->get();
+        if ($deviceTokens->isNotEmpty()) {
+            $this->expoPush->sendToTokens($deviceTokens, $title, $body, [
+                'notification_id' => $notification->id,
+                'type' => $type,
+                'url' => $url ?? '/dashboard',
             ]);
         }
 

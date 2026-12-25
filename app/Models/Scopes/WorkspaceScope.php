@@ -14,11 +14,10 @@ class WorkspaceScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            if ($user && $user->current_workspace_id) {
-                $builder->where($model->qualifyColumn('workspace_id'), $user->current_workspace_id);
-            }
+        $user = request()?->user() ?? Auth::user();
+
+        if ($user && $user->current_workspace_id) {
+            $builder->where($model->qualifyColumn('workspace_id'), $user->current_workspace_id);
         }
     }
 }
