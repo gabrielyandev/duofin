@@ -14,6 +14,8 @@ expo-env.d.ts
 *.orig.*
 *.jks
 *.keystore
+*.aab
+*.apk
 *.p8
 *.p12
 *.key
