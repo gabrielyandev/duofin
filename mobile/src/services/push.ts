@@ -28,6 +28,19 @@ export async function configureAndroidNotificationChannel(): Promise<void> {
   });
 }
 
+export function isAndroidFcmConfigured(): boolean {
+  if (Platform.OS !== 'android') {
+    return true;
+  }
+
+  // Inside Expo Go, Expo handles push tokens without a custom google-services.json
+  if (Constants.appOwnership === 'expo') {
+    return true;
+  }
+
+  return Boolean(Constants.expoConfig?.extra?.fcmConfigured);
+}
+
 export async function registerForNativePushNotifications(): Promise<{
   token: string | null;
   error?: string;
@@ -35,7 +48,7 @@ export async function registerForNativePushNotifications(): Promise<{
   if (!Device.isDevice) {
     return {
       token: null,
-      error: 'Notificações push nativas exigem um aparelho físico (não funcionam em emulador).',
+      error: 'Notificações push nativas exigem um aparelho físico.',
     };
   }
 
@@ -53,6 +66,15 @@ export async function registerForNativePushNotifications(): Promise<{
     return {
       token: null,
       error: 'Permissão de notificações recusada. Ative nas configurações do aparelho.',
+    };
+  }
+
+  // Prevent native Android FirebaseApp IllegalStateException crash if google-services.json was not bundled
+  if (!isAndroidFcmConfigured()) {
+    return {
+      token: null,
+      error:
+        'Permissão concedida! Para alertas em segundo plano no Android, o Firebase FCM precisa estar ativado neste build.',
     };
   }
 

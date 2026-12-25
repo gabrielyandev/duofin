@@ -3,7 +3,10 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest, setApiToken, setUnauthorizedHandler } from '../api/client';
-import { registerForNativePushNotifications } from '../services/push';
+import {
+  isAndroidFcmConfigured,
+  registerForNativePushNotifications,
+} from '../services/push';
 import { AccountDto, CategoryDto, UserDto, WorkspaceDto } from '../types';
 
 const TOKEN_KEY = 'duofin_auth_token';
@@ -203,13 +206,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUnreadNotifications(data.unread_notifications ?? 0);
     setIsLocked(false);
 
-    // Opportunistically register native push token in background
-    void registerForNativePushNotifications().then((res) => {
-      if (res.token) {
-        setPushToken(res.token);
-        void SecureStore.setItemAsync(PUSH_TOKEN_KEY, res.token).catch(() => {});
-      }
-    });
+    // Opportunistically register native push token in background when FCM is configured
+    if (isAndroidFcmConfigured()) {
+      void registerForNativePushNotifications().then((res) => {
+        if (res.token) {
+          setPushToken(res.token);
+          void SecureStore.setItemAsync(PUSH_TOKEN_KEY, res.token).catch(() => {});
+        }
+      });
+    }
   }, []);
 
   const register = useCallback(
