@@ -6,4 +6,5 @@ dist-check/
 *.apk
 credentials-backup.txt
 upload_certificate.pem
+firebase-*.json
 .DS_Store
